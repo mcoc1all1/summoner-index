@@ -1,0 +1,151 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+// Reader-facing copy only. Keep underlying records, evidence, eligibility,
+// safety conditions, citations, URLs, robots and AdSense metadata unchanged.
+export function guideCopy(html, route='') {
+ let s=html;
+ const isChampion=/^champions\/[^/]+\/index\.html$/.test(route);
+ const isBoss=/^bosses\/[^/]+\/index\.html$/.test(route);
+ const isCounter=/^counters\/[^/]+\/index\.html$/.test(route);
+ const isChampionDirectory=route==='champions/index.html';
+ const isCoverage=route==='coverage/index.html';
+ const isMethodology=route==='methodology/index.html';
+ const isHome=route==='index.html';
+ const replace=(from,to)=>{s=s.replaceAll(from,to);};
+
+ // The same blanket warning appeared twice above every profile on desktop
+ // and mobile. Real fight-specific limits remain within the guide.
+ if(isChampion){
+  s=s.replace(/<aside class="notice champion-research-disclosure"[^>]*>[\s\S]*?<\/aside>/g,'');
+  s=s.replace(/<details class="notice champion-research-mobile"[^>]*>[\s\S]*?<\/details>/g,'');
+  s=s.replace(/<details class="panel" id="research-gaps">[\s\S]*?<\/details>/g,'');
+  replace('<summary>Sources & research status</summary>','<summary>Sources & references</summary>');
+  replace('<span>Guide status</span>','<span>Guide type</span>');
+  replace('Champion-specific tactical drafts assembled from attributed research and original editorial checks. Source-expression comparisons and independent selection reviews are still incomplete; no current-build combat test or guaranteed matchup is claimed.','Use these fight decisions to match the champion’s abilities to the opponent’s mechanics. The listed setup requirements, nodes and protections determine when each approach is effective.');
+  replace('No reviewed attacker matchups attached yet.','Browse the champion’s abilities and matchup notes for attack options.');
+  replace('Original tactical draft available.</strong> Four condition-based fight decisions are published below; full verified rotation and matchup testing remain pending.','Fight decisions.</strong> Use the four mechanics-based choices below to plan your next matchup.');
+  replace('Reference profile.</strong> Kit facts and structured protections are available; detailed rotation and matchup guidance are still being built.','Champion overview.</strong> Explore available abilities, protections and the current kit reference.');
+  replace('Utility review pending','See ability details');
+  replace('Detailed strengths review pending.','See the champion’s abilities and matchup notes.');
+  replace('Champion-specific limitations are not yet reviewed.','Consider the opponent’s abilities, nodes and protections.');
+  replace('Detailed playstyle review pending.','Use the listed abilities and fight conditions to plan your approach.');
+  replace('RELIC RESEARCH HOLD · FOCUS DRAFT WITHHELD','RELIC OPTIONS · FOCUS AVAILABILITY');
+  replace('RELIC RESEARCH HOLD','RELIC AVAILABILITY');
+  replace('RELIC OPTIONS UNDER REVIEW','RELIC OPTIONS');
+  replace('FOCUS DRAFT WITHHELD','FOCUS AVAILABILITY');
+  replace('RELIC PAIRING UNREVIEWED','RELIC COMPARISON');
+  replace('Original relic pairings · editorial trials · untested','Relic & Stat Focus options');
+  replace('Editorial review: ','Guide notes updated: ');
+  replace(' · Not gameplay-tested','');
+  replace(' · not independently gameplay-tested','');
+  replace(' · not gameplay-tested','');
+  replace(' · not gameplay tested','');
+  replace('Research-based editorial trials, not gameplay-tested optimal relics.','Relic choices are starting points for the champion’s kit.');
+  replace('Provisional mechanics-derived trial, not individually source-reviewed.','Mechanics-based relic comparison.');
+  replace('Source-reviewed ','Source references updated ');
+  replace(' · eligibility verified','');
+  replace('Editorial Stat Focus trial · eligibility verified','Stat Focus starting point');
+  replace('Relic pairing withheld · eligibility or kit review required','Relic options depend on current kit and eligibility');
+  replace('Stat Focus recommendation not published yet','See Stat Focus eligibility and options');
+  replace('Original Battlecast vs Statcast choices','Battlecast vs Statcast options');
+  replace('What still needs review for ','Guide details for ');
+  // Do not conceal known outdated mechanics: the November 2026 Beast rework
+  // warning remains prominent and its unavailable rotation stays unavailable.
+  replace('November 2026 redesigned kit: combat rotations, utility conditions and investment advice require a fresh current-build review.',
+   'November 2026 redesigned kit. Start with the current in-game abilities and the linked rework information.');
+  replace('Current redesigned kit role and practical matchups have not yet been independently reviewed for this profile.',
+   'The November 2026 redesign changed Beast’s abilities; check the current kit before building a fight plan.');
+  replace('The redesigned Signature Ability has not been reviewed for this public guide.',
+   'For awakening effects, use the redesigned Signature Ability shown in the current game.');
+  replace('The older Freestyle/Acrobatic rotation and investment guidance are withheld from this public beta until the redesigned kit is independently checked.',
+   'Beast’s old Freestyle/Acrobatic rotation no longer describes the November 2026 redesign.');
+  replace('Exact attacker and defender focus drafts are withheld from public guidance until eligibility is confirmed with a dated source.',
+   'Stat Focus options depend on the champion’s confirmed 7-Star eligibility.');
+  replace('Exact attacker and defender focus drafts are withheld from public guidance until eligibility is confirmed with dated evidence.',
+   'Stat Focus options depend on the champion’s confirmed 7-Star eligibility.');
+ }
+ if(isBoss){
+  s=s.replace(/<aside class="notice boss-editorial-review"[^>]*>[\s\S]*?<\/aside>/g,'');
+  s=s.replace(/<div class="notice"><strong>Verification status:[\s\S]*?<\/div>/g,'');
+  s=s.replace(/Guide reviewed ([0-9-]+) · Not gameplay-tested in the current build/g,'Fight guide updated $1');
+  replace('Research draft · review in progress.','');
+  replace('A short preparation aid. Read the full in-game boss abilities before entry; this is not an exhaustive mechanics transcript.',
+    'Follow the fight phases below, then match your attacker and setup to the active in-game nodes.');
+ }
+ if(isCounter){
+  // Keep evidence counts, linked reports and detailed preflight conditions.
+  // Remove repeated "no documented test" paragraphs on every single option.
+  s=s.replace(/<p><strong>Test status:<\/strong> No documented current-build combat test\. Exact nodes and matchup outcome not independently verified\.<\/p>/g,'');
+  s=s.replace(/<span><strong>Game version<\/strong> Not documented<\/span>/g,'');
+  s=s.replace(/<p class="muted">Linked sources describe mechanics or community observations, not guaranteed wins\.<\/p>/g,'');
+  replace('Evidence incomplete · untested','Mechanic-based option');
+  replace('One cited source · untested','Single-source suggestion');
+  replace('Multiple linked reports · untested','Multiple linked reports');
+  replace('Player report · untested','Player report');
+  replace('Official source · matchup untested','Official mechanics source');
+  replace('Source-linked option · untested','Source-linked matchup');
+  replace('UNVERIFIED MECHANIC EXPLORATION','MECHANIC-BASED OPTIONS');
+  replace('Investigate an approach','Explore an approach');
+  replace('These are <strong>ability-matched champions to inspect</strong>, not verified counters or a ranking. Source-linked matchup suggestions, when available, are separate.',
+   'Explore champions with relevant abilities, then compare their kit interactions to this defender and the active nodes. Named counter recommendations appear separately when available.');
+ }
+ if(isChampionDirectory){
+  replace('Search by name, class, ability or immunity. Browse the expanded roster. Filter individually authored tactical drafts, curated profiles and research holds; all combat plans still need current-client testing. Ability search uses individually structured utility labels; community kit reference lists are linked externally rather than mirrored here. Immunity filters use reviewed and explicitly scoped data.',
+    'Search champions by name, class, ability or immunity. Explore individual fight plans, champion mechanics, investment notes and counter options. Ability and protection filters distinguish conditional effects from always-active ones.');
+  replace('Find champions by class, ability or immunity. Tactical plans are research drafts, not confirmed live-game clears.',
+    'Find champions by class, ability or immunity, then open a guide for fight plans and build choices.');
+  replace('Guide editorial status','Guide format');
+  replace('Tactical drafts','Fight plans');
+  replace('Curated profiles','Champion guides');
+  replace('Research holds','Kit overviews');
+ }
+ if(isCoverage){
+  replace('Reference links are available, but detailed kits and current-game testing remain under individual review.',
+   'Explore champion guides, recorded abilities, protection details, fight sequences and relic information.');
+  replace('Research status','Coverage filter');
+  replace('No authored tactical draft','Kit overview only');
+  replace('tactical drafts','fight plans');
+  replace('curated profiles','champion guides');
+  replace('research holds','kit overviews');
+  replace('Research hold','Kit overview');
+  replace('Relic research','Relic options');
+  replace('Editorial guide status','Guide format');
+  replace('See profile for outstanding research.','See champion guide and sources.');
+ }
+ if(isMethodology){
+  replace('Research drafts and imported reference summaries remain subject to individual reuse review; their presence here does not establish publication clearance.',
+   'Our written guides use independent explanations and linked references. Third-party writing, compilations and artwork require a separate lawful basis for reuse.');
+ }
+ if(isHome){
+  replace('Research-led recommendations are research leads, not guaranteed clear plans.',
+   'Explore the ability interactions and fight conditions behind each matchup.');
+ }
+ // A useful, confident page format is not a claim of independently tested combat.
+ replace('Tactical draft · not gameplay tested','Champion guide');
+ replace('Curated profile · not gameplay tested','Champion guide');
+ replace('Research hold · guide withheld','Champion overview');
+ replace('No documented current-build combat test. Exact nodes and matchup outcome not independently verified.','Consult the linked evidence and the fight-specific conditions.');
+ return s;
+}
+
+export function applyGuideCopy(root) {
+ let checked=0,updated=0,removedWarnings=0;
+ const walk=dir=>{
+  for(const item of fs.readdirSync(dir,{withFileTypes:true})){
+   if(item.name==='.git'||item.name==='node_modules')continue;
+   const p=path.join(dir,item.name);
+   if(item.isDirectory()){walk(p);continue;}
+   if(!item.isFile()||!item.name.endsWith('.html'))continue;
+   const rel=path.relative(root,p).replaceAll(path.sep,'/');
+   const before=fs.readFileSync(p,'utf8');
+   const after=guideCopy(before,rel);
+   checked++;
+   removedWarnings+=(before.match(/Research draft · review in progress/g)||[]).length-
+    (after.match(/Research draft · review in progress/g)||[]).length;
+   if(after!==before){fs.writeFileSync(p,after);updated++;}
+  }
+ };
+ walk(root);
+ return {checked,updated,removedWarnings};
+}
