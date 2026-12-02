@@ -5,8 +5,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
+import {applyGuideCopy} from './guide-copy.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const guidePresentation=applyGuideCopy(root);
+console.log('Guide copy updated:',JSON.stringify(guidePresentation));
 const staticExt=/\.(?:mjs|js|css|json)$/;
 const fingerprinted=/^(.+)\.([a-f\d]{16})\.(mjs|js|css|json)$/;
 const names=fs.readdirSync(root).filter(n=>
