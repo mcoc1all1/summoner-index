@@ -126,6 +126,38 @@ export function guideCopy(html, route='') {
  replace('Curated profile · not gameplay tested','Champion guide');
  replace('Research hold · guide withheld','Champion overview');
  replace('No documented current-build combat test. Exact nodes and matchup outcome not independently verified.','Consult the linked evidence and the fight-specific conditions.');
+
+ // Final pass catches labels that had their test-status suffix removed earlier.
+ replace('Tactical draft · ','Champion guide · ');
+ replace('Curated profile · ','Champion guide · ');
+ replace('Tactical draft','Champion guide');
+ replace('Curated profile','Champion guide');
+ replace('Research hold · ','Champion overview · ');
+ if(isChampionDirectory){
+  replace('tactical drafts and documented gameplay testing','champion guides and documented testing standards');
+  replace('Combat guidance may be provisional; see each page’s research status.',
+   'Each page includes available mechanics, matchup guidance and source references.');
+ }
+ if(isBoss){
+  replace('Source-reviewed · current-client test not recorded','Boss mechanics · fight plan');
+  replace('Source-reviewed · gameplay testing not recorded','Boss mechanics · fight plan');
+ }
+ if(isCounter){
+  s=s.replace(/<p class="muted counter-rights-pending">[\s\S]*?<\/p>/g,'');
+ }
+ if(isCoverage){
+  replace('Draft withheld','Not listed');
+  replace('Needs review','See sources');
+  replace('Not reviewed','Not listed');
+  replace('No records match these filters. Try another name or research status.',
+   'No records match these filters. Try another champion name or coverage option.');
+  replace('they are not gameplay-tested optimal picks','they are practical starting points, not universal optimal choices');
+ }
+ if(isMethodology){
+  replace('with two research holds','with two records without an eligible recommendation');
+  replace('not gameplay-tested best builds','starting points rather than guaranteed best builds');
+ }
+
  return s;
 }
 
