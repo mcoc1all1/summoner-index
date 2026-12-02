@@ -9,9 +9,9 @@ export function guideStatus(c){
 }
 export function guideStatusLabel(c){
  switch(guideStatus(c)){
-  case 'authored':return 'Tactical draft · not gameplay tested';
-  case 'curated':return 'Curated profile · not gameplay tested';
-  default:return 'Research hold · guide withheld';
+  case 'authored':return 'Champion guide';
+  case 'curated':return 'Champion guide';
+  default:return 'Champion overview';
  }
 }
 export function guideStatusCounts(champions=[]){
