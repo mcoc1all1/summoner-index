@@ -34,14 +34,14 @@ export function counterEvidenceLabel(c,db){
    return {label:'Repeatedly tested',className:'confidence-tested'};
  if(ev.recordedTest&&c.score>=4)
    return {label:'Tested on documented nodes',className:'confidence-tested'};
- if(!ev.count||ev.missing.length)return {label:'Evidence incomplete · untested',className:'confidence-limited'};
- if(ev.count===1)return {label:'One cited source · untested',className:'confidence-community'};
- if(ev.kindCounts.communityReports>=2)return {label:'Multiple linked reports · untested',className:'confidence-community'};
+ if(!ev.count||ev.missing.length)return {label:'Mechanic-based option',className:'confidence-limited'};
+ if(ev.count===1)return {label:'Single-source suggestion',className:'confidence-community'};
+ if(ev.kindCounts.communityReports>=2)return {label:'Multiple linked reports',className:'confidence-community'};
  if(ev.kindCounts.communityReports>0&&ev.kindCounts.kitReferences>0)
    return {label:'Player report + kit reference',className:'confidence-community'};
- if(ev.kindCounts.communityReports>0)return {label:'Player report · untested',className:'confidence-community'};
- if(ev.kindCounts.official>0)return {label:'Official source · matchup untested',className:'confidence-community'};
- return {label:'Source-linked option · untested',className:'confidence-limited'};
+ if(ev.kindCounts.communityReports>0)return {label:'Player report',className:'confidence-community'};
+ if(ev.kindCounts.official>0)return {label:'Official mechanics source',className:'confidence-community'};
+ return {label:'Source-linked matchup',className:'confidence-limited'};
 }
 
 export function counterEvidenceFacts(counter,db){
