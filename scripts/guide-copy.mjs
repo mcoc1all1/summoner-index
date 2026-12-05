@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {companionLayout} from './companion-layout.mjs';
 
 // Reader-facing copy only. Keep underlying records, evidence, eligibility,
 // safety conditions, citations, URLs, robots and AdSense metadata unchanged.
@@ -158,7 +159,7 @@ export function guideCopy(html, route='') {
   replace('not gameplay-tested best builds','starting points rather than guaranteed best builds');
  }
 
- return s;
+ return companionLayout(s,route);
 }
 
 export function applyGuideCopy(root) {

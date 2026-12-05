@@ -168,13 +168,20 @@ function setupMobileHomePriority(){
  const shortcuts=workspace?.querySelector(':scope > .panel:not(.finder-panel)');
  if(!proof||!eventCard||!workspace||!finder||!shortcuts)return;
  const phone=window.matchMedia('(max-width:800px)');
+ const quickFinder=document.createElement('details');
+ quickFinder.className='companion-detail home-quick-finder';
+ const summary=document.createElement('summary');
+ summary.textContent='Find counters by opponent';
+ quickFinder.append(summary);
  const arrange=()=>{
   if(phone.matches){
-   main.insertBefore(finder,proof);
+   main.insertBefore(quickFinder,proof);
+   quickFinder.append(finder);
    main.insertBefore(eventCard,proof);
    document.body.classList.add('mobile-home-task-first');
   }else{
    workspace.insertBefore(finder,shortcuts);
+   quickFinder.remove();
    main.insertBefore(proof,eventCard);
    document.body.classList.remove('mobile-home-task-first');
   }
@@ -388,21 +395,6 @@ function setupMobileAuditDensity(){
  syncCallbacks.forEach(sync=>sync());
 }
 setupMobileAuditDensity();
-// Counter cards are server-rendered on boss guides and re-rendered when mode
-// or roster filters change. Keep their evidence expanded on desktop and
-// collapsible on phones, without removing the cited limitations or risk text.
-const counterEvidenceScreen=window.matchMedia('(max-width:800px)');
-const syncCounterEvidence=root=>{
- if(root?.nodeType!==1&&root!==document)return;
- if(root.matches?.('details.counter-evidence-mobile'))root.open=!counterEvidenceScreen.matches;
- root.querySelectorAll('details.counter-evidence-mobile').forEach(item=>item.open=!counterEvidenceScreen.matches);
-};
-syncCounterEvidence(document);
-new MutationObserver(records=>{
- for(const record of records)for(const node of record.addedNodes)syncCounterEvidence(node);
-}).observe(document.body,{childList:true,subtree:true});
-counterEvidenceScreen.addEventListener('change',()=>syncCounterEvidence(document));
-
 import {mountLoadouts} from './loadouts.mjs';
 import {mountRoster,readRoster} from './roster.mjs';
 import {search,escapeHtml as e,validate,getCounters} from './domain.mjs';

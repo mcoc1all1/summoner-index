@@ -1598,3 +1598,75 @@ body[data-page="/tools"] main#main>.boss-grid>a.panel[href="/doomscrip"]{
   color:var(--ui-soft-text);font-size:11px;line-height:1.45;max-width:360px
  }
 }
+
+/* Companion navigation and native supporting notes use the active theme tokens. */
+body .companion-launch{display:none}
+body main .companion-detail{
+ min-width:0;align-self:start;margin:6px 0;border:1px solid var(--line);
+ border-radius:10px;background:var(--panel);color:var(--text)
+}
+body main .companion-detail>summary,body main .counter-card .counter-evidence-mobile>summary{
+ display:flex;align-items:center;gap:8px;min-height:44px;padding:10px 12px;
+ cursor:pointer;list-style:none;font-weight:650;line-height:1.35;text-align:start
+}
+body main .companion-detail>summary::-webkit-details-marker,
+body main .counter-evidence-mobile>summary::-webkit-details-marker{display:none}
+body main :is(.companion-detail,.counter-evidence-mobile)>summary::after{
+ content:'+';margin-inline-start:auto;color:var(--accent);font-size:18px
+}
+body main :is(.companion-detail,.counter-evidence-mobile)[open]>summary::after{content:'−'}
+body main .companion-detail .eyebrow{flex:none;font-size:10px}
+body main .companion-body{padding:0 12px 10px}
+body main .companion-body p{margin:4px 0 8px}
+body main .counter-card .counter-evidence-mobile{display:block;border-top:1px solid var(--line)}
+body main .counter-card .counter-evidence-mobile>summary{color:var(--accent)}
+body[data-page="/events"] .live-card-details>summary{display:block;cursor:pointer;min-height:44px;padding-block:5px}
+body[data-page="/events"] .live-card-details .live-card-teaser{display:block;color:var(--muted)}
+body[data-page="/events"] .live-card-details :is(.live-card-more,.live-card-less){display:block;color:var(--accent);font-weight:650}
+body[data-page="/events"] .live-card-details:not([open]) .live-card-less,
+body[data-page="/events"] .live-card-details[open] :is(.live-card-teaser,.live-card-more){display:none}
+body[data-page="/events"] .live-news-footer{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+body main :is(.companion-detail,.counter-evidence-mobile,.live-card-details)>summary:focus-visible,
+body .companion-launch :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:800px){
+ body[data-page="/"] main#main>.hero:has(.companion-launch){
+  display:block;padding:16px;border-top:2px solid var(--accent);background:var(--panel)
+ }
+ body[data-page="/"] main#main>.hero:has(.companion-launch)::before{display:none}
+ body[data-page="/"] main#main>.hero:has(.companion-launch) h1{text-align:left!important;font-size:21px}
+ body .companion-launch{display:block;min-width:0}
+ body[data-page="/"] main#main>.hero .companion-launch p{
+  display:block;margin:6px 0 14px;font-size:14px;line-height:1.4;text-align:left!important;color:var(--muted)
+ }
+ .companion-launch form label{display:block;text-align:left;font-weight:700;margin:0 0 5px}
+ .companion-launch form div{display:flex;gap:6px}
+ .companion-launch form input{width:100%;min-width:0;font-size:16px;padding:9px}
+ .companion-launch form button{border-radius:8px;background:var(--accent);color:var(--bg);font-weight:700;padding:0 13px;border:0}
+ .companion-launch form :is(input,button){min-height:44px}
+ .companion-launch nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px}
+ .companion-launch nav a{display:flex;align-items:center;justify-content:space-between;min-height:44px;
+  gap:4px;padding:6px 9px;background:var(--ui-elevated);border:1px solid var(--line);
+  border-radius:8px;color:var(--text);font-size:13px;font-weight:600;line-height:1.25;text-align:left}
+ .companion-launch nav a span{color:var(--accent)}
+ body main .field-notes .boss-grid{gap:3px}
+ body main .counter-card :is(.counter-glance,.counter-evidence-mobile){min-width:0}
+}
+.companion-mobile-title{display:none}
+@media(max-width:800px){
+ .companion-mobile-title{display:inline}
+ .companion-desktop-title{display:none}
+ body main .home-quick-finder{margin:0 0 10px}
+ body main .home-quick-finder .finder-panel{margin:0;border:0;box-shadow:none}
+ body main .home-quick-finder .finder-panel>:is(.eyebrow,h2,.muted){display:none}
+ body main .companion-launch nav a{justify-content:flex-start}
+}
+@media(max-width:800px){
+ body[data-page="/"] main#main>.doom-home-shortcut,
+ body[data-page="/"] main#main>.doom-home-shortcut+section.panel{padding:12px 14px;margin:7px 0}
+ body[data-page="/"] main#main>.doom-home-shortcut :is(h2,p),
+ body[data-page="/"] main#main>.doom-home-shortcut+section.panel :is(h2,p){margin:4px 0}
+ body[data-page="/"] main#main>.doom-home-shortcut h2,
+ body[data-page="/"] main#main>.doom-home-shortcut+section.panel h2{font-size:18px}
+ body[data-page="/"] main#main>.doom-home-shortcut a,
+ body[data-page="/"] main#main>.doom-home-shortcut+section.panel a{display:inline-flex;align-items:center;min-height:44px}
+}
