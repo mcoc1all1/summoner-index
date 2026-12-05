@@ -6,7 +6,7 @@ function disclosure(label, body) {
 function home(html) {
  if(html.includes('class="companion-launch"'))return html;
  const base=html.match(/data-base="([^"]*)"/)?.[1]||'';
- const destinations=[['/counters','Counter Finder'],['/champions','Champion guides'],['/compare','Compare champions'],['/bosses','Boss guides']];
+ const destinations=[['/counters','Counter Finder'],['/champions','Champion guides'],['/compare','Compare champions'],['/quests','Boss guides']];
  const links=destinations.map(([url,title])=>'<a href="'+base+url+'">'+title+'</a>').join('');
  const launch='<div class="companion-launch"><p>Your MCOC guide to champions, counters and events.</p>'+
   '<form role="search" aria-label="Champion directory" action="'+base+'/champions"><label for="home-champ-query">Find a champion</label>'+
