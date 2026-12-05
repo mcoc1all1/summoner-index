@@ -48,6 +48,6 @@ export function companionLayout(html,route) {
    start+cards.replace(/<article class="panel"><h3>([^<]+)<\/h3>([\s\S]*?)<\/article>/g,(_,title,copy)=>disclosure(title,copy))+end);
  }
  return html.replace(/<section class="panel search-landing-guidance">[\s\S]*?<\/section>/g,section=>
-  section.replace(/(<\/h2><p>(?:(?!<\/p>)[\s\S])*<\/p>)(<p>[\s\S]*)(<\/section>)/,
+  section.includes('class="companion-detail"')?section:section.replace(/(<\/h2><p>(?:(?!<\/p>)[\s\S])*<\/p>)(<p>[\s\S]*)(<\/section>)/,
    (_,intro,copy,end)=>intro+disclosure('More guidance',copy)+end));
 }
