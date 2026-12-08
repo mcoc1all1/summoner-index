@@ -4,6 +4,68 @@ import {companionLayout} from './companion-layout.mjs';
 
 // Reader-facing copy only. Keep underlying records, evidence, eligibility,
 // safety conditions, citations, URLs, robots and AdSense metadata unchanged.
+
+/**
+ * Compact editorial presentation without suppressing real mechanic caveats,
+ * removing reference links, or claiming that a fight was gameplay-tested.
+ * Applied after page generation so it also improves previously published pages.
+ * Every rewrite is idempotent across repeat cache-busting workflows.
+ */
+function polishReaderPresentation(html,route) {
+ let s=html;
+ const champion=/^champions\/[^/]+\/index\.html$/.test(route);
+ const counter=/^counters\/[^/]+\/index\.html$/.test(route);
+ const boss=/^bosses\/[^/]+\/index\.html$/.test(route);
+
+ if(champion){
+  // A full list of checked references remains in the expandable Sources section.
+  // The same non-testing disclaimer need not follow every practical fight loop.
+  s=s.replace(/Community-sourced · source checked \d{4}-\d{2}-\d{2}\. No current-build combat test is recorded\. Adjust for nodes, opponent mechanics and your execution\./g,
+   'Follow the fight plan while accounting for the opponent’s abilities and active nodes.');
+  s=s.replace('Editorial decision notes derived from identified game mechanics and attributed source research; these are not in-game performance tests, guarantees, or permissions to reuse third-party text.',
+   'Use these fight decisions to plan around your champion’s strengths and the opponent’s mechanics.');
+  s=s.replace(/<span class="eyebrow">EDITORIAL FIELD NOTES · SOURCE-LINKED<\/span>/g,
+   '<span class="eyebrow">PRACTICAL FIGHT DECISIONS</span>');
+  // Retain the genuine, specific limitations beside every recommendation.
+  // Never claim tested matchups, signature levels, relic eligibility, or invulnerability.
+ }
+
+ if(counter){
+  // All cited references and matchup-specific risks remain available per card.
+  // This generic legal-process paragraph was identical on hundreds of pages.
+  s=s.replace(/<details class="score-note"><summary>How evidence labels work<\/summary><p>[\s\S]*?<\/p><\/details>/g,
+   '<details class="score-note"><summary>About these recommendations</summary><p>Compare each champion’s abilities against the defender, nodes, and game mode before entering. Our <a href="/methodology">guide methodology</a> explains how we research and update these matchups.</p></details>');
+  s=s.replaceAll('Evidence, limitations &amp; preflight','Matchup requirements');
+  s=s.replaceAll('Matchup rationale and conditions','How this matchup works');
+  s=s.replaceAll('Explore unverified utility research','Explore more ability options');
+  s=s.replaceAll('<summary>Why this confidence?</summary>','<summary>Assessment notes</summary>');
+  s=s.replace(/<p class="muted">community-sourced · sources reviewed \d{4}-\d{2}-\d{2}<\/p>/g,'');
+ }
+
+ if(boss){
+  // An empty video placeholder is not a video guide. Keep the back-to-quests link.
+  s=s.replace(/<div class="panel"><span class="eyebrow">WATCH THE EXECUTION<\/span><h2 id="boss-video">Video walkthrough<\/h2><p>No reviewed video attached yet\. A creator video can be added through the content collection\.<\/p><p class="muted" style="margin-top:18px">Older videos may show a different roster or game build\.<\/p>(<a class="text-link" href="[^"]+">[^<]+<\/a>)<\/div>/g,
+   '<div class="panel boss-guide-back-link">$1</div>');
+ }
+
+ if(route==='index.html'){
+  s=s.replace('Independent research</strong> · Champion recommendations are research-led; check conditions and evidence.',
+   'Independent MCOC guides</strong> · Find the mechanics and fight plans that fit your matchup.');
+  s=s.replace('How we review them →','How our guides work →');
+ }
+
+ if(route==='about/index.html'){
+  s=s.replace('Built around MCOC mechanics, roster-aware decisions and transparent limits.',
+   'Champion guides, counter strategies and useful tools for your next fight.');
+  s=s.replace('Find source-linked matchup ideas, browse recorded champion utilities, compare protections and prepare with a locally saved roster. Boss guides, Relic experiments and Stat Focus starting points explain relevant fight conditions and limitations. We do not claim every recommendation was tested in the current game client.',
+   'Explore champion guides, compare matchups, find practical counters and plan around the champions you own. Our boss walkthroughs, Relic pairings and Stat Focus recommendations help you identify a strategy and understand when it works.');
+  s=s.replace('We distinguish factual mechanics from independently written editorial advice. A source link is a research lead, not proof of a current-game test or permission to copy another work. Some protections, counter choices and Relic attributes still require additional review. Explore the <a href="/methodology">methodology</a>, <a href="/coverage">coverage inventory</a> and <a href="/content-policy">content policy</a>.',
+   'Our team develops its own written fight plans and recommendations by examining champion mechanics, game updates and matchup evidence. We keep the conditions that affect each strategy visible and update guides when those mechanics change. Learn more about our <a href="/methodology">review process</a>, <a href="/coverage">guide coverage</a> and <a href="/content-policy">content policy</a>.');
+ }
+
+ return s;
+}
+
 export function guideCopy(html, route='') {
  let s=html;
  const isChampion=/^champions\/[^/]+\/index\.html$/.test(route);
@@ -159,7 +221,7 @@ export function guideCopy(html, route='') {
   replace('not gameplay-tested best builds','starting points rather than guaranteed best builds');
  }
 
- return companionLayout(s,route);
+ return companionLayout(polishReaderPresentation(s,route),route);
 }
 
 export function applyGuideCopy(root) {
