@@ -58,6 +58,8 @@ function polishReaderPresentation(html,route) {
  }
 
  if(route==='about/index.html'){
+  s=s.replace('Our team develops its own written fight plans and recommendations',
+   'We develop our own written fight plans and recommendations');
   s=s.replace('Built around MCOC mechanics, roster-aware decisions and transparent limits.',
    'Champion guides, counter strategies and useful tools for your next fight.');
   s=s.replace('Find source-linked matchup ideas, browse recorded champion utilities, compare protections and prepare with a locally saved roster. Boss guides, Relic experiments and Stat Focus starting points explain relevant fight conditions and limitations. We do not claim every recommendation was tested in the current game client.',
