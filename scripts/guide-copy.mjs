@@ -47,7 +47,7 @@ function polishReaderPresentation(html,route) {
   s=s.replace(/<div class="panel"><span class="eyebrow">WATCH THE EXECUTION<\/span><h2 id="boss-video">Video walkthrough<\/h2><p>No reviewed video attached yet\. A creator video can be added through the content collection\.<\/p><p class="muted" style="margin-top:18px">Older videos may show a different roster or game build\.<\/p>(<a class="text-link" href="[^"]+">[^<]+<\/a>)<\/div>/g,
    '<div class="panel boss-guide-back-link">$1</div>');
   // Do not retain a jump-link to a video section we intentionally removed.
-  if(s.includes('class="boss-guide-back-link"')&&!s.includes('id="boss-video"'))
+  if(s.includes('boss-guide-back-link')&&!s.includes('id="boss-video"'))
    s=s.replaceAll('<a href="#boss-video">Video</a>','');
  }
 
