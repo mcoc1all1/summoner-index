@@ -54,3 +54,11 @@
 #bq{padding-bottom:45px}
 body[data-page="/tools/banquet-2026/"] .footer{padding-bottom:84px}
 }
+#bq #result{display:block!important}
+#bq #result>.bq-line,#bq #result>details,#bq #result>.kpis{grid-column:1/-1;width:100%;float:none;clear:both}
+#bq #result>details{display:block;margin-top:10px}
+#bq #result>.bq-line{display:flex}
+#bq .bq-layout>div{min-width:0}
+#bq .bq-line span{min-width:0;overflow-wrap:anywhere}
+#bq #result>.kpis{display:grid}
+#bq #result>.kpis b{display:block}

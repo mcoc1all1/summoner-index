@@ -11,6 +11,7 @@ function clock(){
  const min=Math.ceil(((now<start?start:end)-now)/60000)
  $('timer').textContent=now>=end?'Event ended · 4 Jan 2027':(now<start?'Starts in ':'Ends in ')+Math.floor(min/1440)+'d '+Math.floor(min%1440/60)+'h '+min%60+'m'
 }
+window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#plan='))location.reload()})
 clock();setInterval(clock,30000)
 async function init(){
  const data=await (await fetch('./event.json')).json()
