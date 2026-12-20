@@ -2,7 +2,7 @@ import {model} from './engine.mjs'
 const $=id=>document.getElementById(id), num=n=>n.toLocaleString('en-US')
 const line=(l,r)=>'<div class="bq-line"><span>'+l+'</span><strong>'+r+'</strong></div>'
 const fold=(name,body)=>'<details><summary>'+name+'</summary>'+body+'</details>'
-const items=arr=>arr.map(([k,v])=>line(k,num(v))).join('')
+const items=arr=>Array.from(arr).map(([k,v])=>line(k,num(v))).join('')
 const list=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>'
 const sets=['Realm','Alliance','Solo']
 const key='summonerindex:banquet26:v1'
@@ -93,4 +93,4 @@ async function init(){
  update();$('planner').hidden=false;$('notice').hidden=true
  $('saved').textContent=shared?'Shared plan. Editing it replaces your saved inputs.':'Inputs save on this device.'
 }
-init().catch(err=>{console.error(err);$('notice').textContent='Could not load the calculator. Refresh the page or download the Excel planner.'})
+init().catch(err=>{console.error(err);$('fallback').hidden=false;$('notice').textContent='Could not load the calculator. Refresh the page or download the Excel planner.'})
