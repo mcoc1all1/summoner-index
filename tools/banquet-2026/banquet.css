@@ -1,0 +1,56 @@
+#bq{--gold:#ffcf81;max-width:1120px;margin:auto;line-height:1.5}
+[data-theme=light] #bq{--gold:#894d08}
+#bq [hidden]{display:none!important}
+#bq .bq-intro{display:flex;align-items:center;gap:18px;letter-spacing:1.3px;font-size:11px;font-weight:800;color:var(--accent);margin:6px 0 24px}
+#bq .bq-intro svg{flex:none;filter:drop-shadow(0 0 22px #9454eb55)}
+#bq h1{font-size:clamp(26px,3.3vw,44px);line-height:1.1;letter-spacing:-.04em;margin:6px 0;color:var(--text)}
+#bq #timer{color:var(--gold);letter-spacing:.4px;font-size:13px}
+#bq .bq-layout{display:grid;grid-template-columns: minmax(355px, .92fr) minmax(0,1.1fr);gap:18px}
+#bq section{padding:20px;border-radius:18px;background:var(--panel);border:1px solid var(--line);margin:0 0 14px}
+#bq h2{font-size:20px;margin:0;letter-spacing:-.03em}
+#bq .bq-sub{margin:22px 0 10px}
+#bq .bq-grid,#bq .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 10px}
+#bq .triple,#bq .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+#bq .bq-line,#bq .actions{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0}
+#bq .bq-line strong{text-align:right;font-variant-numeric:tabular-nums}
+#bq label{display:block;font-size:13px;font-weight:650}
+#bq input:not([type=checkbox]),#bq select{width:100%;display:block;margin:5px 0 0;min-width:0;padding:10px 8px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;font-size:15px;text-overflow:ellipsis}
+#bq input:disabled{opacity:.5}
+#bq .check{display:flex;align-items:center;gap:10px;margin:14px 0}
+#bq input[type=checkbox]{width:19px;min-height:0;height:19px;accent-color:var(--accent);margin:0}
+#bq small,#bq p{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin:6px 0}
+#bq a,#bq button{color:var(--accent);font-weight:700}
+#bq button{background:transparent;border:0;padding:6px}
+#bq #share{background:var(--accent);color:var(--bg);padding:11px 16px;border-radius:10px}
+#bq details{background:transparent;margin:0;padding:0;border:0;border-top:1px solid var(--line);border-radius:0}
+#bq details:first-child{border:0}
+#bq summary{display:list-item;padding:14px 0;font-weight:700;cursor:pointer}
+#bq summary::marker{color:var(--accent)}
+#bq summary span{float:right;font-size:12px;font-weight:500;color:var(--muted)}
+#bq #result{background:linear-gradient(120deg,#9e68ef1a,transparent),var(--panel)}
+#bq .kpis{margin:0 0 12px;color:var(--muted);font-size:12px;font-weight:650}
+#bq .kpis b{display:block;font-size:clamp(19px,2.1vw,29px);letter-spacing:-.04em;color:var(--text);overflow-wrap:anywhere}
+#bq .kpis div:first-child b,#bq .goal strong{color:var(--gold)}
+#bq .goal{margin:14px 0;font-weight:650}
+#bq .goal small{margin:3px 0;font-weight:400;font-size:12px}
+#bq progress{width:100%;height:6px;border:none;border-radius:8px;overflow:hidden;display:block;accent-color:var(--accent);background:var(--line)}
+#bq progress::-webkit-progress-bar{background:var(--line)}
+#bq progress::-webkit-progress-value{background:var(--accent)}
+#bq .met progress::-webkit-progress-value{background:var(--green)}
+#bq .met>.bq-line:first-child strong{color:var(--green)}
+#bq article{border-bottom:1px solid var(--line);padding:12px 0}
+#bq article>.bq-line:first-child{color:var(--accent);font-weight:bold}
+#bq #tables,#bq #guide{padding-block:4px}
+#bq #mobileResult{display:none}
+@media(max-width:1060px){#bq .bq-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+#bq section{padding:14px}
+#bq .bq-intro{gap:9px;margin-bottom:16px}
+#bq .bq-intro svg{width:38px;height:60px}
+#bq .bq-grid{gap:8px}
+#bq #mobileResult:not(:empty){display:block;position:fixed;bottom:0;left:0;right:0;background:var(--surface-raised);border-top:1px solid var(--line);padding:12px 4px calc(12px + env(safe-area-inset-bottom));font-size:12px;text-align:center;z-index:6;font-weight:bold}
+#bq summary span{float:none;display:inline-block;margin-left:6px}
+#bq input:not([type=checkbox]),#bq select{font-size:16px}
+#bq{padding-bottom:45px}
+body[data-page="/tools/banquet-2026/"] .footer{padding-bottom:84px}
+}
