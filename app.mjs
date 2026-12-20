@@ -323,7 +323,7 @@ function setupMobileAuditDensity(){
   }
  }
  if(page==='/champions'){
-  // The 334-link SEO directory stays in the HTML, but not above the search.
+  // The full SEO directory stays in the HTML, but not above the search.
   const main=document.querySelector('main#main');
   const index=main?.querySelector(':scope > .seo-roster-index');
   if(main&&index)register(()=>main.append(index));
@@ -418,7 +418,9 @@ function catalogForPage(){
  if(route==='/loadouts')return 'loadouts';
  return 'full';
 }
+import {applyRosterUpdates} from './roster-updates.mjs';
 const db=needsCatalog?await fetch(base+catalogs[catalogForPage()]).then(r=>{if(!r.ok)throw Error('Content unavailable');return r.json();}).catch(()=>null):null;
+applyRosterUpdates(db);
 function toast(text){const t=$('#toast');if(!t)return;t.textContent=text;t.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.hidden=true,3500);}
 function track(name,properties={}) { window.dispatchEvent(new CustomEvent('fieldguide:analytics',{detail:{name,properties}}));}
 function readSaved(){try{const ids=JSON.parse(localStorage.getItem('fieldguide:saved')||'[]');return Array.isArray(ids)?(db?ids.filter(id=>db.champions.some(c=>c.id===id)):ids):[];}catch{return [];}}

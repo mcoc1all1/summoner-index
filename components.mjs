@@ -9,7 +9,7 @@ import {guideStatusLabel} from './guide-status.mjs';
 export const badge=c=>`<span class="badge ${c.toLowerCase()}">${e(c)}</span>`;
 export const avatar=(c,large=false)=>`<span aria-hidden="true" class="avatar ${c.class?.toLowerCase()||'boss'} ${large?'large':''}">${e(c.initials||c.name.slice(0,2).toUpperCase())}</span>`;
 export const chips=(items)=>items.map(x=>`<span class="chip">${e(x)}</span>`).join('');
-export const sevenStarLabel=c=>c.rarityAvailability?.status==='verified'?(c.rarityAvailability.sevenStarAvailable?'7★ available':'Not listed as 7★'):'7★ availability unreviewed';
+export const sevenStarLabel=c=>c.rarityAvailability?.status==='verified'?(c.rarityAvailability.sevenStarAvailable?'7★ available':'Not listed as 7★'):(c.rarityAvailability?.label||'7★ availability unreviewed');
 
 export function protectionSummary(db,records){return records.map(p=>`<li><strong>${e(names(db,'immunities',[p.effectId])[0])}</strong> — ${e(protectionLabel(p))}<br>${e(p.condition)}</li>`).join('');}
 
