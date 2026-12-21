@@ -173,6 +173,14 @@ function setupMobileHomePriority(){
  const summary=document.createElement('summary');
  summary.textContent='Find counters by opponent';
  quickFinder.append(summary);
+ quickFinder.addEventListener('toggle',()=>{
+  if(!quickFinder.open)return;
+  const search=main.querySelector('#home-champ-query'),query=finder.querySelector('#opponent-query');
+  if(search?.value.trim()&&query){
+   query.value=search.value;query.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  requestAnimationFrame(()=>quickFinder.scrollIntoView({block:'nearest'}));
+ });
  const arrange=()=>{
   if(phone.matches){
    main.insertBefore(quickFinder,workspace);
@@ -425,7 +433,7 @@ function showSaved(){if(!$('#saved-results')||!db)return;const cs=db.champions.f
 document.addEventListener('click',event=>{
  const compareButton=event.target.closest('[data-compare-toggle]');
  if(compareButton){
-  const panel=compareButton.closest('#compare-table');
+  const panel=$('#compare-table');
   if(panel){
    const onlyDifferences=panel.classList.toggle('compare-only-differences');
    compareButton.setAttribute('aria-pressed',String(onlyDifferences));
@@ -498,8 +506,8 @@ if(db){
   $('#champ-query').value=params.get('q')||'';
   if(db.champions.some(c=>c.class===params.get('class')))$('#class-filter').value=params.get('class');
   if(db.immunities.some(i=>i.id===params.get('immunity')))$('#immune-filter').value=params.get('immunity');
-  if(['debuff','passive'].includes(params.get('form')))$('#immunity-form').value=params.get('form');
-  if(['always','conditional','either'].includes(params.get('activation')))$('#immunity-activation').value=params.get('activation');
+  if(['debuff','passive','effect'].includes(params.get('form')))$('#immunity-form').value=params.get('form');
+  if(['all','always','conditional','either','unknown'].includes(params.get('activation')))$('#immunity-activation').value=params.get('activation');
   const rarityWrap=document.createElement('div');rarityWrap.className='field';rarityWrap.innerHTML='<label for="rarity-filter">7★ availability</label><select id="rarity-filter"><option value="">All champions</option><option value="7">7★ available</option><option value="not-7">Not listed as 7★</option></select>';$('#coverage-filter').closest('.field')?.after(rarityWrap);
   if(['7','not-7'].includes(params.get('rarity')))$('#rarity-filter').value=params.get('rarity');
   // Compact phone-only champion filters: keep the live results immediately below
@@ -510,22 +518,7 @@ if(db){
   mobileFilterButton.className='champ-mobile-filters';
   mobileFilterButton.setAttribute('aria-controls','class-filter immune-filter immunity-form immunity-activation coverage-filter rarity-filter');
   mobileFilterButton.setAttribute('aria-expanded','false');
-  $('#champ-query').closest('.toolbar').append(mobileFilterButton);
-  let mobileFiltersOpen=false;
-  const syncMobileFilters=()=>{
-   const active=[
-    $('#class-filter').value,$('#immune-filter').value,
-    $('#immunity-form').value,$('#immunity-activation').value!=='always'?'activation':'',
-    $('#coverage-filter').value,$('#rarity-filter').value
-   ].filter(Boolean).length;
-   mobileFilterButton.textContent=(mobileFiltersOpen?'Hide filters':'More filters')+(active?' · '+active+' active':'');
-   mobileFilterButton.setAttribute('aria-expanded',String(mobileFiltersOpen));
-   document.body.classList.toggle('champions-filters-open',mobileFiltersOpen);
-  };
-  mobileFilterButton.addEventListener('click',()=>{
-   mobileFiltersOpen=!mobileFiltersOpen;
-   syncMobileFilters();
-  });
+  $('#champ-query').closest('.toolbar').append($('#coverage-filter').closest('.field'),rarityWrap,mobileFilterButton);
   // Compact champion rows are the default only for phones. Keep the original
   // full card markup available for Detailed mode and for every desktop width.
   const viewStorageKey='summonerindex:champions-view:v1';
@@ -577,11 +570,6 @@ if(db){
   indexLayout.className='champ-index-layout';
   results.before(indexLayout);
   indexLayout.append(results);
-  const alphabet=document.createElement('nav');
-  alphabet.className='champ-alpha-rail';
-  alphabet.setAttribute('aria-label','Jump to champions by first letter');
-  alphabet.hidden=true;
-  indexLayout.append(alphabet);
   const phoneDirectory=window.matchMedia('(max-width:800px)');
   const az='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   const startingLetter=name=>{
@@ -590,34 +578,6 @@ if(db){
   };
   let shown=24;
   const more=document.createElement('button');more.id='champ-more';more.textContent='Show 24 more';more.className='primary';indexLayout.after(more);
-  const syncActiveLetter=()=>{
-   if(!phoneDirectory.matches||alphabet.hidden)return;
-   const headings=results.querySelectorAll('.champ-letter-heading');
-   let current=headings[0]?.textContent.trim();
-   for(const heading of headings){
-    if(heading.getBoundingClientRect().top<=90)current=heading.textContent.trim();
-    else break;
-   }
-   for(const button of alphabet.querySelectorAll('button:not(:disabled)')){
-    if(button.dataset.champLetter===current)button.setAttribute('aria-current','location');
-    else button.removeAttribute('aria-current');
-   }
-  };
-  let pendingScrollFrame=0;
-  window.addEventListener('scroll',()=>{
-   if(!phoneDirectory.matches||alphabet.hidden||pendingScrollFrame)return;
-   pendingScrollFrame=requestAnimationFrame(()=>{pendingScrollFrame=0;syncActiveLetter();});
-  },{passive:true});
-  alphabet.addEventListener('click',event=>{
-   const button=event.target.closest('button[data-champ-letter]:not(:disabled)');
-   if(!button)return;
-   const heading=document.getElementById('champ-letter-'+button.dataset.champLetter.toLowerCase());
-   if(!heading)return;
-   heading.focus({preventScroll:true});
-   heading.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
-   for(const other of alphabet.querySelectorAll('button[aria-current]'))other.removeAttribute('aria-current');
-   button.setAttribute('aria-current','location');
-  });
   if(['authored','curated','held'].includes(params.get('guide')))$('#coverage-filter').value=params.get('guide');
   const render=()=>{
    const query=$('#champ-query').value,cl=$('#class-filter').value,im=$('#immune-filter').value,coverage=$('#coverage-filter').value,rarity=$('#rarity-filter').value,form=$('#immunity-form').value,activation=$('#immunity-activation').value;
@@ -630,8 +590,6 @@ if(db){
    $('#champ-count').textContent=`${cs.length} of ${db.champions.length} champions`+(onPhone?'':` · showing ${Math.min(shown,cs.length)}`);
    if(!cs.length){
     results.innerHTML='<div class="empty"><h3>No champions match these filters.</h3><p>Try another effect, form or activation setting, or clear other filters. Reviewed coverage is incomplete; no result does not mean no immunity exists.</p></div>';
-    alphabet.hidden=true;
-    alphabet.replaceChildren();
    }else if(onPhone){
     const groups=new Map();
     for(const champion of cs){
@@ -643,24 +601,15 @@ if(db){
      const id=letter==='#'?'champ-letter-other':'champ-letter-'+letter.toLowerCase();
      return `<section class="champ-letter-section" aria-labelledby="${id}"><h2 class="champ-letter-heading" id="${id}" tabindex="-1">${letter}</h2><div class="champ-letter-grid">${champions.map(c=>championCard(db,c,immunityFilters)).join('')}</div></section>`;
     }).join('');
-    // The alphabet always reflects active search/filters; letters without
-    // matches are disabled instead of pretending they have a destination.
-    alphabet.hidden=groups.size<2;
-    alphabet.innerHTML=az.split('').map(letter=>{
-     const enabled=groups.has(letter);
-     return `<button type="button" data-champ-letter="${letter}" aria-label="${enabled?'Jump to':'No matching'} champions starting with ${letter}" ${enabled?'':'disabled'}>${letter}</button>`;
-    }).join('');
    }else{
-    alphabet.hidden=true;
-    alphabet.replaceChildren();
     results.innerHTML=cs.slice(0,shown).map(c=>championCard(db,c,immunityFilters)).join('');
    }
    more.hidden=onPhone||shown>=cs.length;
    const p=new URLSearchParams();
    if(query)p.set('q',query);if(cl)p.set('class',cl);if(im)p.set('immunity',im);if(form)p.set('form',form);
-   if(activation!=='always')p.set('activation',activation);if(coverage)p.set('guide',coverage);if(rarity)p.set('rarity',rarity);
+   if(activation!=='all')p.set('activation',activation);if(coverage)p.set('guide',coverage);if(rarity)p.set('rarity',rarity);
    history.replaceState(null,'',base+'/champions'+(p.size?'?'+p:''));
-   syncSaved();syncMobileFilters();syncActiveLetter();
+   syncSaved();
   };
   more.onclick=()=>{shown+=24;render();};
   phoneDirectory.addEventListener('change',render);
@@ -694,3 +643,6 @@ if($('#clear-storage'))$('#clear-storage').onclick=()=>{try{localStorage.removeI
 for(const [id,key,label] of [['#clear-roster','fieldguide:roster:v1','roster'],['#clear-drafts','fieldguide:content-draft:v1','editorial draft']]){
  const button=$(id);if(button)button.onclick=()=>{if(!window.confirm('Clear the local '+label+'? Export a backup first; this cannot be undone here.'))return;try{localStorage.removeItem(key);toast('Local '+label+' cleared');}catch{toast('Browser storage could not be cleared');}};
 }
+
+import {enhanceReader} from './reader.mjs';
+enhanceReader();

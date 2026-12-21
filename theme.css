@@ -1670,3 +1670,134 @@ body .companion-launch :focus-visible{outline:2px solid var(--accent);outline-of
  body[data-page="/"] main#main>.doom-home-shortcut a,
  body[data-page="/"] main#main>.doom-home-shortcut+section.panel a{display:inline-flex;align-items:center;min-height:44px}
 }
+
+/* Reader layouts and theme pairs */
+:root{--si-plate:#241b38;--si-key:#d4bcff;--si-ink:#f6f1ff;--si-border:#514366;--si-sub:#d1c5e2}
+:root[data-theme="light"]{--si-plate:#fff;--si-key:#592792;--si-ink:#261837;--si-border:#cbbadf;--si-sub:#514366}
+html{scroll-padding-block:72px 106px}
+body .footer a,body .news-card>.text-link,body .live-card-actions a{display:inline-flex;align-items:center;min-height:34px;padding:4px}
+body main :is(a,button,summary,input,select):focus-visible{outline:3px solid var(--si-key);outline-offset:2px}
+html[data-theme=light] body main#main :is(.companion-mobile-title,.companion-launch label,.notice strong,.compare-insights strong,.compare-mini-card strong,.roster-owned-toggle,.roster-champion-identity strong,.loadout-mobile-details summary,.boss-cheat-sheet strong,.steps strong,.boss-fast-grid strong,.live-count,.loadout-card strong,.boss-prep-panel strong){color:#312044!important}
+html[data-theme=light] body main#main :is(.roster-row,.compare-insights,.compare-mini-card,.loadout-notes,.loadout-mobile-details,.boss-cheat-sheet,.counter-glance,.loadout-summary-grid>div,.live-count,.roster-row details,.roster-row label){background:#fff!important;color:#312044!important;border-color:#d6c8e7!important}
+html[data-theme=light] body main#main :is(.compare-insights,.compare-mini-card,.roster-row,.loadout-card,.boss-cheat-sheet) :is(small,p,summary,label,dt,dd,li,span:not(.badge,.avatar)){color:#463257!important}
+html[data-theme=light] body main#main :is(td,th,td strong,th strong,td span,th a,td a,.status-chip){background:#fff!important;color:#38274c!important;border-color:#ded3ed!important}
+html[data-theme=light] body main#main :is(th,thead tr,caption,.status-chip){background:#ece5fb!important;color:#34214d!important}
+html[data-theme=light] body main#main :is(.counter-glance-risk,.counter-glance-risk strong){background:#fff1d9!important;color:#632e09!important}
+html[data-theme=light] body main#main :is(.di-page,.di-hero,.di-kpi,.di-section,.di-farming-rollup) strong{color:#643506!important}
+html[data-theme=light] body main#main :is(.roster-crest,.avatar,.compare-mini-icon,.roster-build summary,.live-count,.loadout-mobile-details summary){background:#efe8fd!important;color:#46216e!important}
+html[data-theme=light] body main#main #roster-manager button{background:#f0e9fb!important;color:#4b227a!important;border:1px solid #bca3da}
+html[data-theme=light] body main#main .roster-row[data-owned=true]{border-color:#6c359f!important;box-shadow:inset 4px 0 #6c359f}
+body main#main :is(.twitch-hero,.doom-hero),body[data-page^="/masteries"] main#main>.hero{display:block!important}
+body main#main :is(.twitch-hero,.doom-hero) h1,body[data-page^="/masteries"] main#main>.hero h1{max-width:36ch;line-height:1.12;margin:10px 0;text-wrap:balance}
+body main#main :is(.twitch-hero,.doom-hero) p{max-width:75ch}
+body main#main .hero h1{text-wrap:balance}
+body main#main .hero p{max-width:70ch}
+body main#main .si-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+body main#main .si-tools :is(button,select),.si-jump{background:var(--si-plate);color:var(--si-key);border:1px solid var(--si-border);min-height:44px;border-radius:10px;padding:8px 12px;font-weight:650}
+.si-letters{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
+body main#main .si-letters button{min-height:38px;min-width:38px;padding:6px;background:var(--si-plate);color:var(--si-key);border:1px solid var(--si-border);border-radius:10px}
+body main#main .si-letters button[aria-pressed=true]{background:var(--si-key);color:var(--si-plate)}
+body .si-top{position:fixed;z-index:22;right:18px;bottom:22px;border:1px solid var(--si-border);border-radius:50%;width:44px;height:44px;background:var(--si-key);color:var(--si-plate);box-shadow:0 5px 18px #10052644;padding:10px}
+body .si-top[hidden],body main#main [hidden]{display:none!important}
+body main .si-top svg{display:block}
+.si-group{background:var(--si-plate);border:1px solid var(--si-border);border-radius:13px;overflow:hidden;margin:7px 0;grid-column:1/-1}
+.si-group>summary{padding:14px 16px;font-weight:700;min-height:48px;cursor:pointer;color:var(--si-ink)}
+.si-group>summary small{float:right;font-size:13px;color:var(--si-sub);font-weight:500}
+.si-group>.si-picks{display:grid;gap:8px;padding:6px 12px 12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr))}
+body main#main .si-picks>a{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;padding:12px;min-height:46px;border:1px solid var(--si-border);border-radius:10px;color:var(--si-ink);background:var(--ui-accent-wash);font-weight:650}
+.si-picks a small{color:var(--si-key);font-weight:500;white-space:nowrap}
+body main#main .si-picks>a:hover,.si-group>summary:hover{background:var(--ui-accent-wash);color:var(--si-key)}
+body main#main .si-featured{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))!important;gap:10px}
+body main#main .si-featured a{display:grid!important;grid-template-columns:auto 1fr;align-items:center;gap:5px 13px;text-align:left!important;padding:16px}
+body main#main .si-featured h3{margin:0!important;font-size:16px}
+.si-featured .avatar{grid-row:1/3}
+.si-featured .text-link{display:none}.si-featured p{margin:0!important}
+body main#main .si-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+body main#main .si-actions a{display:inline-flex;flex:1 1 110px;justify-content:center;align-items:center;background:var(--si-plate);color:var(--si-key);border:1px solid var(--si-border);border-radius:12px;min-height:46px;font-weight:bold}
+body main#main .si-actions a:first-child{color:var(--si-plate);background:var(--si-key)}
+body main#main .live-card :is(h3,p),body main#main .news-card :is(h3,p){text-align:left}
+body main#main .live-card .live-dates{font-size:14px;color:var(--si-key)}
+body main#main .live-card details>summary,body main#main .news-card details>summary{text-align:left;cursor:pointer}
+body main#main .live-card,body main#main .news-card{padding:16px;gap:7px}
+body main#main .live-card-actions{margin:0}
+body main#main .live-card .live-card-top{justify-content:flex-start}
+body main .si-svg{height:1em;width:1em;display:inline-block;vertical-align:-.12em;flex-shrink:0}
+body .brand b{display:inline-grid!important;place-items:center;min-width:31px;min-height:31px;color:var(--si-plate)!important}
+body .brand b svg{width:23px;height:23px}
+@media(min-width:801px){
+ body[data-page="/champions"] main#main .toolbar:has(#champ-query){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px}
+ body[data-page="/champions"] main#main .toolbar .field{grid-column:auto!important;width:auto!important;min-width:0}
+ body[data-page="/champions"] main#main .toolbar .field:first-child{grid-column:span 2!important}
+ body[data-page="/champions"] main#main .toolbar details{grid-column:1/-1;order:5}
+ body[data-page="/"] main#main>.hero{min-height:0;padding:28px 30px}
+ body[data-page="/"] main#main>.hero h1{font-size:clamp(34px,3.5vw,52px)}
+}
+@media(min-width:801px) and (max-width:1150px){
+ body .sidebar{padding-inline:10px!important;overflow-y:auto}
+ body .sidebar nav a{padding-inline:7px!important;font-size:14px!important;gap:7px!important}
+ body .sidebar .brand{font-size:16px}
+ body main#main .hero{display:block!important}
+ body main#main .hero h1{margin:8px 0}
+ body[data-page="/champions"] main#main .toolbar:has(#champ-query){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+html[data-theme=light] body main#main :is(.sources summary,.sources summary span,.news-card time,.loadout-decision-strip>span,.loadout-decision-strip>span strong,.loadout-decision-strip>span small){color:#38274c!important;background:#f4edff!important}
+dialog.si-sheet[open]{display:flex;flex-direction:column;box-sizing:border-box;position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,550px);max-width:100%;max-height:90dvh;background:var(--si-plate);color:var(--si-ink);border:1px solid var(--si-border);border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));gap:16px}
+.si-sheet::backdrop{background:#0a041dbb}
+body:has(.si-sheet[open]){overflow:hidden}
+.si-sheet h2{font-size:21px;margin:0}
+.si-filter-grid{display:grid;gap:12px;overflow:auto;padding:4px}
+.si-sheet .field{display:flex!important;flex-direction:column;gap:6px;color:var(--si-sub)}
+.si-sheet select,.si-filter-actions button{width:100%;border:1px solid var(--si-border);border-radius:10px;background:var(--si-plate);color:var(--si-ink);padding:10px;min-height:46px;font-size:16px}
+.si-filter-actions{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.si-filter-actions .primary{background:#6a34bb;color:white;font-weight:700}
+.si-jump{width:100%;margin:8px 0}
+body main#main .si-group>.champ-letter-grid{padding:8px}
+body main#main .si-tools button{display:inline-flex;align-items:center;gap:8px}
+body main#main .si-tools button:disabled{opacity:.6}
+body main#main .compare-mini-grid{grid-template-columns:repeat(var(--si-cols,2),minmax(0,1fr))}
+@media(max-width:800px){
+ body .si-top{bottom:calc(94px + env(safe-area-inset-bottom));right:12px}
+ body[data-page="/champions"] main#main .champ-index-layout{display:block!important}
+ body main#main .champ-alpha-rail{display:none!important}
+ body main#main #roster-list .si-group{margin:0;grid-column:1/-1}
+ .si-roster{display:grid;padding:6px;gap:6px}
+ body main#main .home-quick-finder{scroll-margin-bottom:22px}
+ body[data-page="/tools"] main#main .boss-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body[data-page="/tools"] main#main .boss-grid>*:first-child:nth-last-child(odd){grid-column:1/-1}
+ body main#main #compare-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #compare-controls .field{min-width:0}
+ #compare-controls .field:last-child{grid-column:1/-1}
+ body main#main #compare-table :is(.compare-mini-grid,caption,.compare-hint,thead th:first-child),body main#main #compare-table.compare-only-differences tr.compare-same{display:none!important}
+ body main#main #compare-table :is(.compare-table-scroll,table,thead,tbody),body main#main :is(table:has(#research-rows),#research-rows){display:block!important;width:100%!important;min-width:0!important;overflow:visible!important}
+ body main#main #compare-table tr{display:grid!important;grid-template-columns:repeat(var(--si-cols,2),minmax(0,1fr))}
+ body main#main #compare-table tbody th{grid-column:1/-1}
+ body main#main #compare-table :is(td,th),body main#main #research-rows :is(th,td){position:static!important;width:auto!important;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere;font-size:13px!important;line-height:1.5;padding:10px 7px!important}
+ body main#main #compare-table thead{position:sticky;top:0;z-index:3;background:var(--si-plate)}
+ body main#main #compare-table thead th a{display:flex;flex-direction:column;align-items:center;text-align:center;white-space:normal}
+ body main#main table:has(#research-rows) thead{display:none}
+ body main#main #research-rows tr:not([hidden]){display:block;border-bottom:6px solid var(--si-plate)}
+ body main#main #research-rows th{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ body main#main #research-rows td{display:none}
+ body main#main #research-rows tr:has(button[aria-expanded=true]) td{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ #research-rows td:before{content:attr(data-label);font-weight:bold}
+ #research-rows button{color:var(--si-key);background:var(--si-plate);border:1px solid var(--si-border);border-radius:9px;padding:10px}
+}
+@media(min-width:801px){#research-rows button{display:none}}
+@media(max-width:370px){body .topbar .mobile-header-search span{display:none!important}body .topbar .mobile-header-search{width:42px!important;min-width:42px!important;padding:6px!important}}
+body main#main .live-card :is(.live-card-teaser,.live-card-more,.live-card-less,.live-dates),body main#main .news-card .live-card-teaser{text-align:left!important}
+body main#main .live-card .live-dates{margin:0 0 6px;padding:4px 0;background:none;border:none}
+body main#main .live-card details:not([open])>.live-card-actions{display:none!important}
+body main#main .compare-hint{display:none!important}
+body main#main .si-tools button{font-size:14px}
+@media(max-width:800px){
+ body[data-page="/"] main#main .companion-launch nav{display:none!important}
+ body main#main .live-jump{display:flex!important;flex-wrap:wrap!important;overflow:visible!important;gap:6px!important}
+ body main#main .live-jump a{flex:auto!important;min-height:40px;display:inline-flex;align-items:center;justify-content:center;white-space:normal!important}
+ body main#main .live-card :is(h3,.live-dates,.live-card-teaser),body main#main .news-card :is(h3,p,.live-card-teaser){text-align:left!important}
+ body main#main table:has(#research-rows) caption{display:none}
+ body main#main #compare-table .compare-insights{padding:10px 12px}
+ body main#main #compare-table .compare-insights p{margin:4px 0}
+ body main#main #compare-table thead th{vertical-align:top}
+ body main#main #compare-table thead th .avatar{display:none!important}
+ body main#main .si-tools button{font-size:13px;padding:8px}
+}
