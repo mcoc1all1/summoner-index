@@ -646,3 +646,6 @@ for(const [id,key,label] of [['#clear-roster','fieldguide:roster:v1','roster'],[
 
 import {enhanceReader} from './reader.mjs';
 enhanceReader();
+
+import {polish} from './presentation.mjs';
+polish(db);

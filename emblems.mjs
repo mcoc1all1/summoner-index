@@ -9,6 +9,8 @@ const classes={
  universal:'M16 2l12 7v14l-12 7-12-7V9ZM4 9l12 7 12-7M16 16v14M16 2v7L4 16m24 0-12-7'
 };
 const symbols={
+ direction:'M5 12h14m-6-6 6 6-6 6',
+ clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2',
  home:'M3 9l9-6 9 6v10l-9 3-9-3ZM8 20v-8l4-3 4 3v8',
  swords:'M4 3l4 1 12 15-1 2L4 7ZM14 20l6-6M4 14l6 6M4 21l6-7m4-5 4-5 3-1-1 4-4 5',
  helmet:'M4 13V9a8 8 0 0 1 16 0v4l-2 6-4 2v-6l4-3-6 1-6-1 4 3v6l-4-2Z M12 2v6',
@@ -29,7 +31,7 @@ const symbols={
  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6'
 };
 const nav={'/':'home',counters:'swords',champions:'helmet',live:'calendar',events:'calendar',guides:'book',roster:'shield',tools:'tools',compare:'swap',loadouts:'gem',saved:'star',search:'search',masteries:'target','twitch-drops':'chest',feedback:'news',quests:'target'};
-function art(key){
+export function art(key){
  const crest=Object.hasOwn(classes,key),size=crest?32:24;
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
  const attrs={'aria-hidden':'true',focusable:'false',viewBox:'0 0 '+size+' '+size,class:crest?'sigil':'mark',fill:'none',stroke:'currentColor','stroke-width':crest?2.1:1.8,'stroke-linejoin':'round','stroke-linecap':'round'};
@@ -48,7 +50,7 @@ function decorate(root){
    if(el.closest('.loadout-card'))el.prepend(art(key));
    continue;
   }
-  el.replaceChildren(art(key));
+  el.dataset.monogram=el.textContent.trim().slice(0,3);el.replaceChildren(art(key));
   el.closest('.champion-card,.profile-head,.roster-row,.compare-mini-card,.counter-card')?.setAttribute('data-emblem',key);
  }
  for(const node of root.querySelectorAll('.counter-glance-plan,.counter-glance-risk,.ownership.owned,.counter-glance h4,.counter-glance .notice')){
