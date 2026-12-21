@@ -70,6 +70,7 @@ function opponentDirectory(){
  }).sort((a,b)=>a.firstChild.data.localeCompare(b.firstChild.data));
  groupRows(grid,links,a=>a.firstChild.data,'si-picks');
 }
+const openImmunities=new URLSearchParams(location.search).get('browse')==='immunity';
 function filters(){
  const trigger=one('#champ-mobile-filters');if(!trigger)return;
  const ids=trigger.getAttribute('aria-controls').split(' ');
@@ -99,6 +100,10 @@ function filters(){
  };
  phone.addEventListener('change',()=>{if(!phone.matches&&panel.open)close()});
  new MutationObserver(update).observe(one('#champ-count'),{childList:true});update();
+ if(openImmunities){
+  if(phone.matches)trigger.click();
+  one('#immune-filter').focus();
+ }
 }
 function directory(){
  const list=one('#champ-results');if(!list)return;

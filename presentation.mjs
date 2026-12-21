@@ -1,10 +1,11 @@
+import {setupLookup} from './lookup.mjs';
 import {digest} from './digest.mjs';
 import {adorn} from './insignia.mjs';
 import {art} from './emblems.mjs';
 import {effect,showEffects} from './effects.mjs';
 import {applyRosterUpdates} from './roster-updates.mjs';
 import {readRoster,requirementCheck} from './roster.mjs';
-import {classify,relative,todayKey} from './schedule.mjs';
+import {classify,todayKey} from './schedule.mjs';
 const base=document.body.dataset.base||'';
 const $=(s,p=document)=>p.querySelector(s);
 function make(tag,cls='',text=''){
@@ -44,7 +45,7 @@ function wheel(){
 const historyKey='si:recent-guides:v1';
 function privacy(){
  const saved=$('#clear-storage');if(!saved)return;
- const note=make('p','','Recently viewed guides are kept on this browser. The home page shows up to six champion IDs as links. Clearing these links leaves your favourites and roster intact.');
+ const note=make('p','','Recently viewed guides are kept on this browser. Champion search can suggest up to six recently viewed guides. Clearing these links leaves your favourites and roster intact.');
  const button=make('button','','Clear recent guides');
  saved.parentElement.before(note);saved.after(button);
  button.onclick=()=>{
@@ -62,48 +63,22 @@ function recent(){
  }
  return ids;
 }
-async function home(db,ids){
- const host=$('.live-home-callout');if(!host)return;
+function home(ids){
+ if(!$('#fight-index'))return;
  wheel();
- const byId=new Map((db?.champions||[]).map(c=>[c.id,c]));
- const wrap=make('section','home-browse');host.after(wrap);
- function shelf(title,icon,keys,canClear){
-  const entries=keys.map(id=>byId.get(id)).filter(Boolean);if(!entries.length)return;
-  const box=fold(title,icon,canClear?'history-shelf':'roster-shelf'),grid=make('div','mini-links');
-  box.open=matchMedia('(min-width:1000px)').matches;
-  for(const c of entries){
-   const a=link('/champions/'+c.id,c.name);
-   if(c.class){
-    a.classList.add(c.class.toLowerCase());a.prepend(art(c.class.toLowerCase()));
-   }else a.prepend(art('helmet'));
-   grid.append(a);
-  }
-  box.append(grid);wrap.append(box);
-  if(canClear){
-   const clear=make('button','mini-clear','Clear recent guides');
-   clear.onclick=()=>{try{localStorage.removeItem(historyKey);box.remove()}catch{clear.textContent='Storage unavailable'}};
-   box.append(clear);
-  }
+ setupLookup(ids);
+}
+function rosterUpdates(db){
+ const heading=$('body[data-page="/champions"] main>.hero');
+ if(!heading||!db)return;
+ const entries=['star-lord-kitty-pryde','doctor-doom-doomsday','doctor-doom-stellar-forged','magik-stellar-forged','mister-fantastic-victorious','human-torch-victorious','invisible-woman-victorious','thing-victorious'].map(id=>db.champions.find(c=>c.id===id)).filter(Boolean);
+ if(!entries.length)return;
+ const box=fold('December 2026 additions','helmet','roster-shelf'),grid=make('div','mini-links');
+ for(const c of entries){
+  const a=link('/champions/'+c.id+'/',c.name,c.class.toLowerCase());
+  a.prepend(art(c.class.toLowerCase()));grid.append(a);
  }
- shelf('December roster additions','helmet',['star-lord-kitty-pryde','doctor-doom-doomsday','doctor-doom-stellar-forged','magik-stellar-forged','mister-fantastic-victorious','human-torch-victorious','invisible-woman-victorious','thing-victorious']);
- shelf('Recently viewed','clock',ids,true);
- const panel=fold('Event highlights','calendar','highlights');
- const grid=make('div','mini-links');panel.append(grid);wrap.prepend(panel);
- panel.open=matchMedia('(min-width: 1000px)').matches;
- grid.append(make('span','loading-line','Loading schedule…'));
- try{
-  const response=await fetch(base+'/events/');if(!response.ok)throw Error();
-  const doc=new DOMParser().parseFromString(await response.text(),'text/html');
-  const cards=[...doc.querySelectorAll('[data-live-event]')].filter(c=>['upcoming','live'].includes(classify(c)));
-  const order=c=>classify(c)==='live'?'0'+(c.dataset.end||'9999'):'1'+c.dataset.start;
-  cards.sort((a,b)=>order(a).localeCompare(order(b)));
-  if(!cards.length)throw Error();
-  grid.replaceChildren();
-  for(const c of cards.slice(0,3)){
-   const state=classify(c),a=link('/events#'+eventId(c),$('h3',c).textContent);
-   a.prepend(make('small','',relative(c,state)));grid.append(a);
-  }
- }catch{panel.remove()}
+ box.append(grid);heading.after(box);
 }
 function eventId(card){
  return 'schedule-'+card.dataset.start+'-'+$('h3,.digest-title',card).textContent.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,72);
@@ -305,7 +280,7 @@ function filters(){
 export function polish(db){
  if(location.pathname.includes('/tools/banquet-2026'))return;
  privacy();const ids=recent();
- home(db,ids);adorn();profile();roster(db);filters();
+ home(ids);rosterUpdates(db);adorn();profile();roster(db);filters();
  if($('.live-filter-bar,.news-card')){
   const setup=()=>{calendar();digest()};
   if(!document.getElementById('live-event-source'))setup();

@@ -1,3 +1,4 @@
+import {homePage} from './home.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {applyRosterUpdates} from '../roster-updates.mjs';
@@ -59,21 +60,11 @@ export function publishGuides(root){
    if(entry.isDirectory()){walk(file);continue;}
    if(entry.name!=='index.html')continue;
    let html=read(p);
-   if(p==='index.html'||p==='counters/index.html'){
+   if(p==='index.html'){write(p,homePage(html,roster,opponents,named));continue;}
+   if(p==='counters/index.html'){
     html=html.replace(/(<select[^>]*id="opponent"[^>]*>)[\s\S]*?<\/select>/,'$1'+finder+'</select>')
      .replace(/<p class="muted home-counter-coverage">.*?<\/p>/,'<p class="muted home-counter-coverage"><strong>'+summary+'</strong> have named picks. The rest have matchup notes.</p>')
      .replace(/Choose an opponent\. Research-only entries[^<]*/g,'Pick an opponent to see counters or matchup notes.');
-   }
-   if(p==='index.html'){
-    html=html.replace(/<p class="home-beta-note">.*?<\/p>/,'').replace(/<div class="stats-strip">.*?<\/div>/,'')
-     .replace(/Explore all [0-9]+ →/,'Explore all '+roster.length+' →')
-     .replace('Not listed as 7★ · Champion guide</small>\n  <p class="champion-card-summary">Power control and buff management','7★ available · Champion guide</small>\n  <p class="champion-card-summary">Power control and buff management')
-     .replace(/(<article[^>]*>[^<]*<div class="champion-card-identity">[\s\S]*?<\/article>)/g,a=>a.includes('data-save="doctor-doom"')?a.replace('Not listed as 7★','7★ available'):a)
-     .replace('Free reward sources, all 18 verified Reclamation War payouts and Doctor Doom A1 requirements, with community estimates clearly labelled.','Check free rewards and Doctor Doom A1 costs.')
-     .replace('Empire of Doom: all the connected events','Empire of Doom').replace('See what to prioritize in Reclamation War, Sieges, Doomscrip, and the current weekly chase.','Plan your weekly rewards and Sieges.');
-    const workspace=html.match(/<div class="workspace-grid">[\s\S]*?<\/section><\/div>(?=<div class="section-head">)/)?.[0];
-    if(!html.includes('id="season-links"')&&workspace&&!workspace.includes('live-home-callout'))html=html.replace(workspace,'').replace('<div class="home-proof"',workspace+'<div class="home-proof"');
-    if(!html.includes('id="season-links"'))html=html.replace('<div class="home-proof"','<nav id="season-links" class="quick-row" aria-label="Featured tools"><a href="/tools/banquet-2026/">Banquet Calculator →</a><a href="/champions/doctor-doom-doomsday">Doomsday Doom</a><a href="/champions/star-lord-kitty-pryde">Star-Lord (Kitty Pryde)</a></nav><div class="home-proof"');
    }
    if(p==='compare/index.html')html=html.replace(/(<select[^>]*data-compare[^>]*>)([\s\S]*?)<\/select>/g,(_,start,body)=>start+body+roster.filter(c=>!body.includes('value="'+c.id+'"')).map(option).join('')+'</select>');
    if(p==='champions/index.html')html=html.replace(/\b\d+ champions(?= by name|<\/p>)/g,roster.length+' champions');
@@ -121,7 +112,7 @@ export function publishGuides(root){
    if(p.startsWith('counters/')||p.startsWith('champions/')||p.startsWith('bosses/')||p==='loadouts/index.html'){
     html=html.replaceAll('Evidence & sources ','References ').replaceAll('Recorded utility','Abilities').replaceAll('Source-linked matchup ideas','Counter picks').replaceAll('source-linked matchup ideas','counter picks').replaceAll('No source-linked options in this context','No picks for these filters').replaceAll('No named counter is available yet. Use the opponent profile and mechanic research below to plan your own approach.','Use these ability notes to plan the fight. No named pick yet.').replaceAll('Explore an approach','Useful abilities').replaceAll('Full relic &amp; focus guidance, evidence and limits','Relics and Stat Focus');
    }
-   if(p==='index.html'||p==='counters/index.html'||p==='compare/index.html'){
+   if(p==='counters/index.html'||p==='compare/index.html'){
     for(const c of roster)if(!html.includes('value="'+c.id+'"'))throw Error('Missing choice '+c.id+' in '+p);
    }
    write(p,html);
@@ -162,10 +153,13 @@ export function publishGuides(root){
    if(main)write(refs,secondary('references','Reference directory','Champion, event and game mechanic references for Summoner Index.',main));
   }
  }
- for(const p of ['index.html','counters/index.html']){
+ for(const p of ['counters/index.html']){
   const choices=read(p).match(/<select[^>]*id="opponent"[\s\S]*?<\/select>/)?.[0]||'';
   for(const id of ids)if(!choices.includes('value="'+id+'"'))throw Error('Missing finder option '+id);
  }
+ const lookup=JSON.parse(read('index.html').match(/id="fight-index">([^<]+)/)[1]);
+ const choicesById=new Set(lookup.map(row=>row[0]));
+ if(lookup.length!==ids.size||[...ids].some(id=>!choicesById.has(id)))throw Error('Incomplete homepage search');
  for(const match of read('sitemap.xml').matchAll(/<loc>https:\/\/summonerindex\.com\/([^<]*)<\/loc>/g)){
   if(!fs.existsSync(path.join(root,match[1],'index.html')))throw Error('Missing sitemap page '+match[1]);
  }

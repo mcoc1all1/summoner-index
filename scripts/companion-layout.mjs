@@ -3,25 +3,11 @@ function disclosure(label, body) {
  return '<details class="companion-detail"><summary>'+label+'</summary><div class="companion-body">'+body+'</div></details>';
 }
 
-function home(html) {
- if(html.includes('class="companion-launch"'))return html;
- const base=html.match(/data-base="([^"]*)"/)?.[1]||'';
- const destinations=[['/counters','Counter Finder'],['/champions','Champion guides'],['/compare','Compare champions'],['/quests','Boss guides']];
- const links=destinations.map(([url,title])=>'<a href="'+base+url+'">'+title+'</a>').join('');
- const launch='<div class="companion-launch"><p>Your MCOC guide to champions, counters and events.</p>'+
-  '<form role="search" aria-label="Champion directory" action="'+base+'/champions"><label for="home-champ-query">Find a champion</label>'+
-  '<div><input id="home-champ-query" name="q" type="search" placeholder="Try Tigra or Doctor Doom"><button type="submit">Search</button></div></form>'+
-  '<nav aria-label="Quick destinations">'+links+'</nav></div>';
- return html.replace('<h1>Know the matchup. Win the fight.</h1>',
-  '<h1><span class="companion-desktop-title">Know the matchup. Win the fight.</span><span class="companion-mobile-title">MCOC fight planner</span></h1>')
-  .replace(/(<div class="hero"><div>[\s\S]*?<\/div>)<\/div>/,(_,intro)=>intro+launch+'</div>');
-}
-
 export function companionLayout(html,route) {
  // Move supporting evidence after the fight plan on pre-rendered matchup cards.
  html=html.replace(/(<details class="counter-evidence-mobile"(?: open)?>(?:(?!<\/details>)[\s\S])*?<\/details>)(<section class="counter-glance"[^>]*>[\s\S]*?<\/section>)/g,
   (_,evidence,plan)=>plan+evidence.replace(' open>','>'));
- if(route==='index.html')return home(html);
+ if(route==='index.html')return html;
  if(route==='events/index.html'){
   return html.replaceAll('<details class="live-card-details" open>','<details class="live-card-details">')
    .replace(/(<aside class="panel live-editorial-note"[^>]*>(?:(?!<\/aside>)[\s\S])*?<\/h2>)(<p>[\s\S]*?<\/p>)(<a class="text-link")/g,

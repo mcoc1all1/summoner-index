@@ -32,30 +32,6 @@ export function adorn(){
   const title=tile.querySelector('h2')?.textContent||'';
   illustration(tile,/banquet|crystal/i.test(title)?'banquet-2026':'events');
  }
- const home=document.querySelector('body[data-page="/"] main');
- if(home){
-  const lead=home.querySelector('.hero');
-  const search=lead?.querySelector('.companion-launch form');
-  if(search){
-   const label=search.querySelector('label');
-   label.prepend(art('search'));
-   search.querySelector('button').setAttribute('aria-label','Search champions');
-  }
-  const shelves=home.querySelector('.home-browse');
-  if(shelves){
-   // Keep the live headline and its schedule together when the viewport changes.
-   const arrange=()=>home.querySelector('.live-home-callout').after(shelves);
-   const mq=matchMedia('(max-width:800px)');mq.addEventListener('change',arrange);arrange();
-  }
-  const guides=document.createElement('nav');guides.className='guide-hub-grid quick-guides';guides.setAttribute('aria-label','Explore guides');
-  for(const [path,title] of [['quests','Boss guides'],['masteries','Mastery setups'],['challenges/carina-volume-4','Carina challenges']]){
-   const a=document.createElement('a');a.className='panel guide-hub-card';a.href=(document.body.dataset.base||'')+'/'+path;
-   const h=document.createElement('h3');h.textContent=title;a.append(h,art('direction'));illustration(a,path.split('/').pop());guides.append(a);
-  }
-  const boss=home.querySelector(':scope > .boss-grid');
-  if(boss)boss.after(guides);
-  else home.append(guides);
- }
 }
 
 const directories={

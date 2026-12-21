@@ -76,7 +76,7 @@ function events(){
  }
 }
 function classLinks(){
- const hero=document.querySelector('body[data-page="/"] main>.hero');
+ const hero=document.querySelector('body[data-page="/"] main>.finder-lead');
  if(!hero)return;
  const dial=document.createElement('nav');
  dial.setAttribute('aria-label','Browse champions by class');dial.className='class-dial';

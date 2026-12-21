@@ -101,7 +101,7 @@ function setupMobileNavigation(){
   ['/loadouts','Relics & Stat Focus'],['/compare','Compare champions'],
   ['/saved','Saved champions'],['/masteries','Masteries'],
   ['/twitch-drops','Twitch Drops guide'],
-  ['/search','Search all'],['/feedback','Report an issue']
+  ['/search','Search all'],['/feedback','Contact & feedback']
  ];
  const localPath=location.pathname.startsWith(base+'/')?location.pathname.slice(base.length):location.pathname;
  const currentPath=localPath.replace(/\/$/,'')||'/';
@@ -157,48 +157,6 @@ function setupMobileNavigation(){
 }
 setupMobileNavigation();
 
-// Mobile task-first flow: preserve DOM/tab order while exposing the finder first.
-// Restore the original desktop order when the viewport grows.
-function setupMobileHomePriority(){
- const main=document.querySelector('body[data-page="/"] main#main');
- const proof=main?.querySelector(':scope > .home-proof');
- const eventCard=main?.querySelector(':scope > .live-home-callout');
- const workspace=main?.querySelector(':scope > .workspace-grid');
- const finder=workspace?.querySelector(':scope > .finder-panel');
- const shortcuts=workspace?.querySelector(':scope > .panel:not(.finder-panel)');
- if(!proof||!eventCard||!workspace||!finder||!shortcuts)return;
- const phone=window.matchMedia('(max-width:800px)');
- const quickFinder=document.createElement('details');
- quickFinder.className='companion-detail home-quick-finder';
- const summary=document.createElement('summary');
- summary.textContent='Find counters by opponent';
- quickFinder.append(summary);
- quickFinder.addEventListener('toggle',()=>{
-  if(!quickFinder.open)return;
-  const search=main.querySelector('#home-champ-query'),query=finder.querySelector('#opponent-query');
-  if(search?.value.trim()&&query){
-   query.value=search.value;query.dispatchEvent(new Event('input',{bubbles:true}));
-  }
-  requestAnimationFrame(()=>quickFinder.scrollIntoView({block:'nearest'}));
- });
- const arrange=()=>{
-  if(phone.matches){
-   main.insertBefore(quickFinder,workspace);
-   quickFinder.append(finder);
-   main.insertBefore(eventCard,proof);
-   document.body.classList.add('mobile-home-task-first');
-  }else{
-   workspace.insertBefore(finder,shortcuts);
-   quickFinder.remove();
-   main.insertBefore(proof,eventCard);
-   document.body.classList.remove('mobile-home-task-first');
-  }
- };
- phone.addEventListener('change',arrange);
- arrange();
-}
-setupMobileHomePriority();
-
 // Keep a single-row search affordance in the phone header. The full search
 // form remains in the HTML as the no-JavaScript fallback.
 function setupMobileHeaderSearch(){
@@ -214,57 +172,6 @@ function setupMobileHeaderSearch(){
 }
 setupMobileHeaderSearch();
 
-// Optional game mode never blocks the main opponent search on phones.
-function setupMobileHomeMode(){
- const mode=document.querySelector('body[data-page="/"] #mode');
- const field=mode?.closest('.field');
- if(!field)return;
- const details=document.createElement('details');
- details.className='home-mode-options';
- details.open=true;
- const summary=document.createElement('summary');
- summary.textContent='Game mode (optional)';
- field.before(details);
- details.append(summary,field);
- const phone=window.matchMedia('(max-width:800px)');
- const sync=()=>{details.open=!phone.matches||Boolean(mode.value)||new URLSearchParams(location.search).has('mode');};
- phone.addEventListener('change',sync);
- sync();
-}
-setupMobileHomeMode();
-
-// Homepage: preserve the full source/coverage caveat but keep the first
-// mobile screen focused on finding a counter. No-JS markup remains readable.
-function setupMobileHomeCoverage(){
- const panel=document.querySelector('body[data-page="/"] .finder-panel');
- const coverage=panel?.querySelector('.home-counter-coverage');
- const finder=panel?.querySelector('#finder');
- if(!coverage||!finder)return;
- const disclosure=document.createElement('details');
- disclosure.className='home-coverage-disclosure';
- disclosure.open=false;
- const summary=document.createElement('summary');
- const count=document.createElement('strong');
- count.textContent=coverage.querySelector('strong')?.textContent.trim()||'Some opponents';
- summary.append(count,document.createTextNode(' have named counter suggestions'));
- disclosure.append(summary);
- coverage.before(disclosure);
- disclosure.append(coverage);
- const phone=window.matchMedia('(max-width:800px)');
- const arrange=()=>{
-  if(phone.matches){
-   finder.after(disclosure);
-   disclosure.open=false;
-  }else{
-   finder.after(disclosure);
-   disclosure.open=false;
-  }
- };
- phone.addEventListener('change',arrange);
- arrange();
-}
-setupMobileHomeCoverage();
-
 // The quick loop is enough for a phone's initial scan. All numbered steps
 // remain available, and desktop retains the fully expanded instructions.
 // Fight steps expand on request at every viewport size.
@@ -279,49 +186,6 @@ function setupMobileAuditDensity(){
   syncCallbacks.push(sync);
  };
  const page=document.body.dataset.page;
- if(page==='/'){
-  const main=document.querySelector('main#main');
-  const disclaimer=main?.querySelector(':scope > .home-beta-note');
-  if(main&&disclaimer){
-   register(()=>{
-    if(phone.matches)main.append(disclaimer);
-    else main.prepend(disclaimer);
-   });
-  }
-  const form=main?.querySelector('#finder');
-  const select=form?.querySelector('#opponent');
-  const label=form?.querySelector('label[for="opponent"]');
-  const query=form?.querySelector('#opponent-query');
-  if(select&&label&&query){
-   const details=document.createElement('details');
-   details.className='home-opponent-options';
-   details.open=true;
-   const summary=document.createElement('summary');
-   summary.textContent='Browse opponents';
-   label.before(details);
-   details.append(summary,label,select);
-   const update=()=>{
-    const count=select.options.length;
-    const selected=select.selectedOptions[0]?.textContent?.trim()||'None';
-    summary.textContent=query.value.trim()?
-     count===0?'No opponent matches':
-      count===1?'Match: '+selected:count+' matches · choose opponent':
-     'Opponent: '+selected+' · change';
-   };
-   register(()=>{details.open=!phone.matches;update();});
-   query.addEventListener('input',()=>{
-    // Run after the existing catalog filter handles the same input event.
-    Promise.resolve().then(()=>{
-     update();
-     if(phone.matches)details.open=select.options.length>1&&select.options.length<=8;
-    });
-   });
-   select.addEventListener('change',()=>{
-    update();
-    if(phone.matches)details.open=false;
-   });
-  }
- }
  if(page==='/champions'){
   // The full SEO directory stays in the HTML, but not above the search.
   const main=document.querySelector('main#main');

@@ -2589,3 +2589,101 @@ body[data-page="/guides/choosing-counters"] main#main .prose a{text-decoration:u
 @media(max-width:600px){
  body main#main :is(.matchup-decision,.practice,.field-feature) p{font-size:15px}
 }
+
+/* Search-first homepage */
+html:not([data-theme=light]){--night:#0d0c16;--slab:#1b182b;--raised:#252039;--bg:#0d0c16;--panel:#1b182b;--accent:#b995ff;--ui-sidebar:#141220;--muted:#c4bdd6}
+@media(min-width:801px){body[data-page="/"] .topbar{display:none!important}}
+body[data-page="/"] main#main.launchpad{
+ display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:20px;max-width:1170px;width:100%;margin:auto;padding:clamp(24px,3.2vw,50px) clamp(20px,3.3vw,52px) 24px
+}
+#main.launchpad .finder-lead{
+ position:relative;isolation:isolate;z-index:3;border-radius:20px;text-align:left;
+ padding:clamp(28px,3.4vw,52px);background:radial-gradient(ellipse at 83% 55%,#59369277,transparent 47%),linear-gradient(118deg,#2b1b49,#19152f 75%);
+ box-shadow:inset 0 1px #b38aff50;color:#fff
+}
+#main.launchpad .finder-lead:before{
+ content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:repeating-linear-gradient(125deg,transparent 0 31px,#e3d5ff09 32px 33px);mask-image:linear-gradient(90deg,transparent 32%,#000)
+}
+#main.launchpad .lookup{position:relative;z-index:2;max-width:580px}
+#main.launchpad .overline{font:700 12px/1.4 var(--display);letter-spacing:.13em;text-transform:uppercase;color:#d1b8ff}
+#main.launchpad #start-title{margin:13px 0 26px;font:800 clamp(38px,3.7vw,57px)/1.03 var(--display);letter-spacing:-.033em;text-align:left;color:white}
+#main.launchpad form{position:relative;margin:0}
+#main.launchpad .lookup-modes{display:flex;gap:22px;margin-bottom:12px}
+#main.launchpad [hidden]{display:none!important}
+#main.launchpad .lookup-modes button{
+ display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;
+ padding:7px 0;border:0;border-radius:0;background:none;box-shadow:none;color:#c1b5da;font:600 15px var(--reading);border-bottom:3px solid transparent
+}
+#main.launchpad .lookup-modes button[aria-pressed=true]{color:white;border-color:#c4a3ff}
+#main.launchpad .lookup-modes button:hover{color:white}
+#main.launchpad .mark{width:19px;height:19px;flex:none}
+#main.launchpad .lookup-box{display:flex;align-items:center;padding:5px;gap:4px;border:1px solid #827293;border-radius:12px;background:#110d21}
+#main.launchpad .lookup-box:focus-within{outline:2px solid #c5a4ff;outline-offset:2px}
+#main.launchpad #fight-query{background:none;color:white;outline:none;border:0;box-shadow:none;min-width:0;flex:1;padding:6px 12px;font:400 16px var(--reading);height:46px;color-scheme:dark}
+#main.launchpad #fight-query::placeholder{color:#c3b9d4}
+#main.launchpad button[type=submit]{display:flex;align-items:center;justify-content:center;gap:7px;padding:0 18px;min-height:46px;border:0;border-radius:8px;background:#c8abff;color:#201335;font:700 15px var(--reading)}
+#main.launchpad button[type=submit]:hover{background:#ddcaff}
+#fight-message:not(:empty){display:block;color:#f2dafa;font-size:14px;margin-top:12px}
+#fight-options{position:absolute;top:calc(100% + 7px);width:100%;border-radius:12px;background:var(--panel);color:var(--text);overflow:auto;max-height:min(42dvh,338px);border:1px solid var(--line);box-shadow:0 14px 25px #0803164d;overscroll-behavior:contain}
+#fight-options [role=option]{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:51px;padding:10px 16px;font:600 15px var(--reading);cursor:pointer}
+#fight-options small{color:var(--muted);font-size:12px;flex:none}
+#fight-options [role=option]:is(:hover,[aria-selected=true]){background:var(--ui-active)}
+#main.launchpad .quick-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+#main.launchpad :is(.quick-tools,.season-strip) a{display:flex;align-items:center;justify-content:center;gap:11px;color:var(--text);font:650 17px var(--display);text-decoration:none}
+#main.launchpad .quick-tools a{padding:18px 10px;background:var(--panel);border-radius:12px}
+#main.launchpad .quick-tools .mark{height:25px;width:25px;color:var(--jade)}
+#main.launchpad .quick-tools a:nth-child(2) .mark{color:var(--frost)}
+#main.launchpad .quick-tools a:nth-child(3) .mark{color:var(--accent)}
+#main.launchpad .quick-tools a:nth-child(4) .mark{color:var(--honey)}
+#main.launchpad .season-strip{display:flex;align-items:center;justify-content:center}
+#main.launchpad .season-strip a{font:600 15px var(--reading);min-height:44px;padding:0 24px;color:var(--accent)}
+#main.launchpad .season-strip a:first-child{color:var(--honey)}
+#main.launchpad .season-strip:has(a+a) a+a{border-left:1px solid var(--line)}
+#main.launchpad .strategy-link{border-top:1px solid var(--line);display:flex;gap:24px;justify-content:space-between;align-items:center;text-decoration:none;padding:26px 4px 8px;color:var(--text)}
+#main.launchpad .strategy-link .overline,#main.launchpad .strategy-action{color:var(--accent)}
+#main.launchpad .strategy-link h2{padding:0;margin:8px 0;font:750 clamp(21px,2.1vw,30px)/1.17 var(--display);letter-spacing:-.02em}
+#main.launchpad .strategy-link h2:before{display:none}
+#main.launchpad .strategy-link p{margin:0;color:var(--muted);max-width:62ch;font-size:15px;line-height:1.55}
+#main.launchpad .strategy-action{display:flex;gap:5px;align-items:center;font-weight:650;white-space:nowrap}
+#main.launchpad .quick-tools a:hover{background:var(--ui-hover)}
+#main.launchpad .strategy-link:hover .strategy-action,#main.launchpad .season-strip a:hover{text-decoration:underline}
+#main.launchpad a:focus-visible,#main.launchpad button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(min-width:1170px){
+ #main.launchpad .finder-lead{padding-right:345px}
+ body main#main.launchpad .class-dial{right:92px}
+}
+@media(max-width:800px){
+ body[data-page="/"] main#main.launchpad{padding:16px 14px 20px;gap:14px}
+ #main.launchpad .finder-lead{padding:22px 16px 18px;border-radius:14px}
+ #main.launchpad .overline{font-size:11px;letter-spacing:.1em}
+ #main.launchpad #start-title{font-size:clamp(26px,7.8vw,36px);margin:10px 0 14px}
+ #main.launchpad .lookup-modes{gap:16px;margin-bottom:10px}
+ #main.launchpad .lookup-modes button{font-size:14px}
+ #main.launchpad .lookup-modes .mark{width:16px;height:16px}
+ #main.launchpad button[type=submit]{font-size:0;gap:0;min-width:44px;min-height:44px;padding:0}
+ #main.launchpad #fight-query{height:44px;padding:4px 7px}
+ #main.launchpad .quick-tools{grid-template-columns:1fr 1fr;gap:9px}
+ #main.launchpad .quick-tools a{padding:15px 5px;font-size:16px;gap:9px}
+ #main.launchpad .quick-tools .mark{width:21px;height:21px}
+ #main.launchpad .season-strip{display:grid;grid-template-columns:1.15fr 1fr}
+ #main.launchpad .season-strip a{font-size:13px;gap:6px;padding:0 3px}
+ #main.launchpad .strategy-link{display:block;padding:20px 3px 4px}
+ #main.launchpad .strategy-link :is(h2,p),#main.launchpad .strategy-link{text-align:left}
+ #main.launchpad .strategy-link p{font-size:14px}
+ #main.launchpad .strategy-action{margin-top:10px;font-size:14px}
+}
+@media(max-width:370px){
+ #main.launchpad .lookup-modes .mark,#main.launchpad .season-strip .mark{display:none}
+ #main.launchpad .lookup-modes button{font-size:13px}
+ #main.launchpad .season-strip a{font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #main.launchpad .quick-tools a,#main.launchpad .lookup-modes button,#main.launchpad .strategy-action .mark{transition:background .16s,color .16s,transform .16s,border-color .16s}
+ #main.launchpad .strategy-link:hover .mark{transform:translateX(4px)}
+ @media(hover:hover){#main.launchpad .quick-tools a:hover{transform:translateY(-2px)}}
+}
+@media(max-width:800px){#all-search{display:none!important}}
+body[data-page="/champions"] #main>.roster-shelf{margin:0 0 12px}
+body[data-page="/champions"] #main>.roster-shelf>summary{padding:11px 15px;font-size:14px}
+body[data-page="/champions"] #main>.roster-shelf .mini-links a{border-inline-start:2px solid var(--jewel,var(--shine))}
