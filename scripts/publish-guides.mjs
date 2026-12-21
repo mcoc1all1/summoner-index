@@ -128,6 +128,40 @@ export function publishGuides(root){
   }
  };
  walk(root);
+ // Keep the latest announcements on the event page and preserve older reports separately.
+ const events=read('events/index.html');
+ const archivePath='events/archive/index.html';
+ const articles=html=>html.match(/<article class="panel news-card"[^>]*>[\s\S]*?<\/article>/g)||[];
+ const current=articles(events);
+ const history=fs.existsSync(path.join(root,archivePath))?articles(read(archivePath)):[];
+ const key=x=>x.match(/<h3>(.*?)<\/h3>/)?.[1]||x;
+ const recent=new Set(current.slice(0,12).map(key));
+ const older=new Map();
+ for(const item of [...current.slice(12),...history]){
+  const title=key(item);
+  if(!recent.has(title)&&!older.has(title))older.set(title,item);
+ }
+ if(older.size){
+  let count=0;
+  const trimmed=events.replace(/<article class="panel news-card"[^>]*>[\s\S]*?<\/article>/g,x=>++count<=12?x:'');
+  const link='<a class="text-link" href="/events/archive/">News archive →</a>';
+  write('events/index.html',trimmed.includes(link)?trimmed:trimmed.replace('<div class="live-news-footer">','<div class="live-news-footer">'+link));
+  function secondary(slug,title,description,main){
+   return read('methodology/index.html').replace(/<main[\s\S]*?<\/main>/,()=>main)
+    .replace(/<script type="application\/ld\+json">.*?<\/script>/g,'')
+    .replaceAll('https://summonerindex.com/methodology','https://summonerindex.com/'+slug)
+    .replace('data-page="/methodology"','data-page="/'+slug+'"').replace('path=%2Fmethodology','path=%2F'+slug.replaceAll('/','%2F'))
+    .replace('content="index,follow"','content="noindex,follow"')
+    .replaceAll('Sources and methodology | Summoner Index · MCOC',title+' | Summoner Index')
+    .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*/g,'$1'+description);
+  }
+  write(archivePath,secondary('events/archive','MCOC news archive','Earlier game updates and announcements by publication date.','<main id="main" tabindex="-1"><div class="hero"><div><h1>MCOC news archive</h1><p>Dates and rewards reflect the original announcements. <a href="/events/">See current events →</a></p></div></div><div class="live-grid news-grid">'+[...older.values()].join('')+'</div></main>'));
+  const refs='references/index.html';
+  if(fs.existsSync(path.join(root,refs))){
+   const main=read(refs).match(/<main[\s\S]*?<\/main>/)?.[0];
+   if(main)write(refs,secondary('references','Reference directory','Champion, event and game mechanic references for Summoner Index.',main));
+  }
+ }
  for(const p of ['index.html','counters/index.html']){
   const choices=read(p).match(/<select[^>]*id="opponent"[\s\S]*?<\/select>/)?.[0]||'';
   for(const id of ids)if(!choices.includes('value="'+id+'"'))throw Error('Missing finder option '+id);

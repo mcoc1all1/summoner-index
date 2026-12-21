@@ -34,8 +34,14 @@ function classify(card){
 function relative(card,state){
  const start=card.dataset.start,end=card.dataset.end;
  const today=Date.parse(`${todayKey()}T00:00:00Z`);
- if(card.dataset.opens && state==='upcoming')return 'Opens Dec 21 · 18:00 UTC';
- if(card.dataset.closes && state==='live')return 'Ongoing · ends Jan 4 at 18:00 UTC';
+ if(card.dataset.opens&&card.dataset.closes&&(state==='upcoming'||state==='live')){
+  const live=state==='live';
+  const time=new Date(live?card.dataset.closes:card.dataset.opens);
+  const stamp=time.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+  const remaining=time.getTime()-Date.now();
+  const countdown=remaining>0&&remaining<=48*3600000?' · '+Math.ceil(remaining/3600000)+(live?'h left':'h to start'):'';
+  return (live?'Ends ':'Opens ')+stamp+countdown;
+ }
  if(state==='upcoming'){
   const days=Math.max(0,Math.round((Date.parse(`${start}T00:00:00Z`)-today)/DAY));
   return days===0?'Scheduled today · check game':days===1?'Starts tomorrow (PT)':`Starts in ${days} days (PT)`;
@@ -50,6 +56,10 @@ function relative(card,state){
 function placeEvents(){
  if(!source)return;
  const cards=[...source.querySelectorAll('[data-live-event]')];
+ cards.sort((a,b)=>{
+  const key=c=>classify(c)==='live'?(c.dataset.end||'9999-12-31'):c.dataset.start;
+  return key(a).localeCompare(key(b));
+ });
  for(const card of cards){
   const state=classify(card);
   if(state==='archive'){card.remove();continue;}
@@ -68,7 +78,7 @@ function placeEvents(){
     }
     if(badge){badge.textContent=relative(card,next);badge.dataset.state=next;}
     const deadline=Date.parse(next==='upcoming'?card.dataset.opens:card.dataset.closes);
-    if(next==='live'||next==='upcoming')setTimeout(refresh,Math.max(100,Math.min(86400000,deadline-Date.now()+50)));
+    if(next==='live'||next==='upcoming')setTimeout(refresh,Math.max(100,Math.min(60000,deadline-Date.now()+50)));
    }
    refresh();
   }
