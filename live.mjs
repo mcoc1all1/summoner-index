@@ -1,7 +1,7 @@
 const DAY=86400000;
 const source=document.querySelector('#live-event-source');
 const filters=[...document.querySelectorAll('[data-live-filter]')];
-const format=value=>new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric'}).format(new Date(`${value}T00:00:00Z`));
+const format=value=>new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(`${value}T00:00:00Z`));
 // Kabam's published event dates use a Pacific calendar. Never use each
 // visitor's timezone to move an event into 'ongoing' before its Pacific date.
 const todayKey=()=>{
@@ -12,6 +12,12 @@ const todayKey=()=>{
 
 function classify(card){
  const today=todayKey(),start=card.dataset.start,end=card.dataset.end;
+ if(card.dataset.opens && card.dataset.closes){
+  const now=Date.now();
+  if(now<Date.parse(card.dataset.opens))return 'upcoming';
+  if(now<Date.parse(card.dataset.closes))return 'live';
+  return now-Date.parse(card.dataset.closes)<=14*DAY?'ended':'archive';
+ }
  // A published start date without an exact start hour is not proof that
  // the event has opened. Keep it in the scheduled section on day one.
  if(today<=start)return 'upcoming';
@@ -28,6 +34,8 @@ function classify(card){
 function relative(card,state){
  const start=card.dataset.start,end=card.dataset.end;
  const today=Date.parse(`${todayKey()}T00:00:00Z`);
+ if(card.dataset.opens && state==='upcoming')return 'Opens Dec 21 · 18:00 UTC';
+ if(card.dataset.closes && state==='live')return 'Ongoing · ends Jan 4 at 18:00 UTC';
  if(state==='upcoming'){
   const days=Math.max(0,Math.round((Date.parse(`${start}T00:00:00Z`)-today)/DAY));
   return days===0?'Scheduled today · check game':days===1?'Starts tomorrow (PT)':`Starts in ${days} days (PT)`;
@@ -49,6 +57,21 @@ function placeEvents(){
   const badge=card.querySelector('[data-live-status]');
   if(badge){badge.textContent=relative(card,state);badge.dataset.state=state;}
   if(target)target.append(card);
+  if(card.dataset.opens){
+   function refresh(){
+    const next=classify(card);
+    if(next==='archive'){card.remove();applyFilter(activeCategory);return;}
+    const destination=document.querySelector('[data-live-target="'+next+'"]');
+    if(destination && destination!==card.parentElement){
+     destination.append(card);
+     applyFilter(activeCategory);
+    }
+    if(badge){badge.textContent=relative(card,next);badge.dataset.state=next;}
+    const deadline=Date.parse(next==='upcoming'?card.dataset.opens:card.dataset.closes);
+    if(next==='live'||next==='upcoming')setTimeout(refresh,Math.max(100,Math.min(86400000,deadline-Date.now()+50)));
+   }
+   refresh();
+  }
  }
  source.remove();
 }
