@@ -46,7 +46,7 @@ export function publishGuides(root){
    const shell=frame.replace(/<main[\s\S]*?<\/main>/,'@MAIN@').replaceAll('Abomination',name).replaceAll('abomination',id).replaceAll('strategy, caveats, game modes and evidence','a fight plan and risks').replace('@MAIN@',main);
    write(route,shell);
   }
-  if(!profilePage.includes('href="/counters/'+id+'"')&&profilePage.includes('profile-head')){
+  if(!profilePage.includes('href="/counters/'+id+'/"')&&!profilePage.includes('href="/counters/'+id+'"')&&profilePage.includes('profile-head')){
    write(profile,profilePage.replace('</main>','<nav class="quick-row"><a href="/counters/'+id+'">'+(named.has(id)?'Counter picks':'Matchup notes')+' →</a> <a href="/compare?ids='+id+'">Compare →</a></nav></main>'));
   }
  }
@@ -80,7 +80,7 @@ export function publishGuides(root){
    if(p==='coverage/index.html'){
     html=html.replace(/<p class="notice">\d+ linked external.*?<\/p>/,'<p class="notice">Search by name to see which guides include a fight plan, relics or Stat Focus.</p>').replace(/\d+ champion records/,roster.length+' champion records');
     html=html.replace(/<tbody id="research-rows">([\s\S]*?)<\/tbody>/,(_,rows)=>{
-     const current=new Map([...rows.matchAll(/<tr [\s\S]*?<\/tr>/g)].map(m=>[m[0].match(/href="\/champions\/([^"]+)"/)?.[1],m[0]]));
+     const current=new Map([...rows.matchAll(/<tr [\s\S]*?<\/tr>/g)].map(m=>[m[0].match(/href="\/champions\/([^/"]+)\/?"/)?.[1],m[0]]));
      return '<tbody id="research-rows">'+roster.map(c=>current.has(c.id)&&c.id!=='beast'?current.get(c.id):'<tr data-name="'+esc(c.name.toLowerCase())+'" data-guide-pending="true" data-focus-pending="true" data-source-gap="false"><th><a href="/champions/'+c.id+'">'+esc(c.name)+'</a></th><td>'+c.abilityIds.length+'</td><td>'+c.protections.length+'</td><td>—</td><td>Overview</td><td>'+(c.rarityAvailability.label==='January preview'?'Preview':'Quick plan')+'</td><td>—</td><td>Overview</td></tr>').join('')+'</tbody>';
     });
    }

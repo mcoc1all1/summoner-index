@@ -1,6 +1,5 @@
 // Automatic content fingerprinting for the published Summoner Index branch.
-// Runs on every site-publish push; uses only Node built-ins. Does not alter SEO,
-// metadata, AdSense, HTML page content, or third-party URLs.
+// Run editorial and metadata updates before refreshing cached assets.
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
@@ -15,6 +14,8 @@ const guidePresentation=applyGuideCopy(root);
 console.log('Guide copy updated:',JSON.stringify(guidePresentation));
 import {publishGuides} from './publish-guides.mjs';
 publishGuides(root);
+import {editSite} from "./field-guide.mjs";
+editSite(root);
 const staticExt=/\.(?:mjs|js|css|json)$/;
 const fingerprinted=/^(.+)\.([a-f\d]{16})\.(mjs|js|css|json)$/;
 const names=fs.readdirSync(root).filter(n=>
@@ -87,7 +88,7 @@ for(const slug of indexablePages){
  const htmlFile=path.join(root,slug,'index.html');
  if(!fs.existsSync(htmlFile))throw new Error('Approved public index page missing: '+slug);
  const previous=fs.readFileSync(htmlFile,'utf8');
- const canonical='https://summonerindex.com/'+slug;
+ const canonical='https://summonerindex.com/'+slug+'/';
  if(!previous.includes('<link rel="canonical" href="'+canonical+'">'))
   throw new Error('Canonical mismatch in public index page: '+slug);
  const robots=/<meta name="robots" content="(?:noindex|index),follow">/g;
@@ -101,7 +102,7 @@ let sitemap=fs.readFileSync(sitemapFile,'utf8');
 if(!sitemap.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')||
  !sitemap.includes('</urlset>'))throw new Error('Unexpected sitemap format');
 for(const slug of indexablePages){
- const canonical='https://summonerindex.com/'+slug;
+ const canonical='https://summonerindex.com/'+slug+'/';
  if(sitemap.includes('<loc>'+canonical+'</loc>'))continue;
  sitemap=sitemap.replace('</urlset>','  <url><loc>'+canonical+'</loc></url>\n</urlset>');
  indexingChanges++;

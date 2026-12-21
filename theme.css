@@ -1586,14 +1586,14 @@ body[data-page="/"] .home-coverage-disclosure>summary{display:none}
 }
 
 /* Highlight the Doomscrip rewards guide in Tools without affecting other routes. */
-body[data-page="/tools"] main#main>.boss-grid>a.panel[href="/doomscrip"]{
+body[data-page="/tools"] main#main>.boss-grid>a.panel:is([href="/doomscrip"],[href="/doomscrip/"]){
   background:var(--ui-active);border-color:var(--ui-active-border)
 }
 @media(max-width:760px){
- body[data-page="/tools"] main#main>.boss-grid>a.panel[href="/doomscrip"]{
+ body[data-page="/tools"] main#main>.boss-grid>a.panel:is([href="/doomscrip"],[href="/doomscrip/"]){
   grid-column:1/-1;min-height:88px;padding:14px 15px
  }
- body[data-page="/tools"] main#main>.boss-grid>a.panel[href="/doomscrip"] p{
+ body[data-page="/tools"] main#main>.boss-grid>a.panel:is([href="/doomscrip"],[href="/doomscrip/"]) p{
   display:block!important;margin:5px auto 0;
   color:var(--ui-soft-text);font-size:11px;line-height:1.45;max-width:360px
  }
@@ -1846,10 +1846,10 @@ html[data-theme=light] body main .ownership.owned>.mark{color:#095939}
 body main #season-links a>.mark{margin-right:5px}
 body main#main .shortcut-icon:has(.mark){display:inline-grid;place-items:center}
 body main .shortcut-icon:has(.mark){background:linear-gradient(135deg,#ae77ff38,#9259ff0d);border:1px solid #bc94ff57}
-body main .shortcut[href="/roster"] .mark{color:#54dfdc}
-body main .shortcut[href="/guides"] .mark{color:#ffca7c}
-body main .shortcut[href="/champions"] .mark{color:#cc9aff}
-body main .shortcut[href="/compare"] .mark{color:#90b2ff}
+body main .shortcut:is([href="/roster"],[href="/roster/"]) .mark{color:#54dfdc}
+body main .shortcut:is([href="/guides"],[href="/guides/"]) .mark{color:#ffca7c}
+body main .shortcut:is([href="/champions"],[href="/champions/"]) .mark{color:#cc9aff}
+body main .shortcut:is([href="/compare"],[href="/compare/"]) .mark{color:#90b2ff}
 body main .shortcut[href*="immunity"] .mark{color:#79e9a3}
 html[data-theme=light] body main .shortcut .mark{color:#602b99}
 body[data-page="/"] main#main>.hero{position:relative;isolation:isolate}
@@ -2145,10 +2145,10 @@ body[data-page="/"] main#main .class-dial a:hover{outline:2px solid currentColor
 body[data-page="/"] main#main .workspace-grid .panel{border-radius:6px;background:var(--slab);border-color:var(--seam)}
 body[data-page="/"] main#main .workspace-grid .finder-panel{border-top:3px solid var(--shine);clip-path:var(--bevel);border-radius:0}
 body[data-page="/"] main#main .workspace-grid .panel:has(>.shortcut){background:none!important;box-shadow:none!important;border:0!important;padding:0!important}
-body main#main .shortcut[href="/roster"]{--tile:var(--jade)}
-body main#main .shortcut[href="/guides"]{--tile:var(--honey)}
-body main#main .shortcut[href="/champions"]{--tile:var(--shine)}
-body main#main .shortcut[href="/compare"]{--tile:var(--frost)}
+body main#main .shortcut:is([href="/roster"],[href="/roster/"]){--tile:var(--jade)}
+body main#main .shortcut:is([href="/guides"],[href="/guides/"]){--tile:var(--honey)}
+body main#main .shortcut:is([href="/champions"],[href="/champions/"]){--tile:var(--shine)}
+body main#main .shortcut:is([href="/compare"],[href="/compare/"]){--tile:var(--frost)}
 body main#main .shortcut[href*="immunity"]{--tile:var(--coral)}
 body[data-page="/"] main#main>.workspace-grid>.panel>.shortcut{
  position:relative;overflow:hidden;isolation:isolate;
@@ -2571,3 +2571,21 @@ body main#main.digest .agenda:not([open])>.agenda-days{display:none}
 body main#main.digest .live-section>.section-head{flex-direction:row;flex-wrap:nowrap;text-align:left}
 body main#main.digest .live-section>.section-head:after{flex:none}
 #main :is(.card-link,.loadout-card h2 a) .mark{width:1em;height:1em;vertical-align:middle;color:var(--accent)}
+
+/* Matchup decisions and the roster strategy guide */
+body main#main :is(.matchup-decision,.practice,.field-feature){
+ text-align:left;margin:16px 0;padding:clamp(15px,2.3vw,25px);border-inline-start:3px solid var(--accent);
+ background:linear-gradient(115deg,var(--ui-active),var(--panel) 62%)
+}
+body main#main :is(.matchup-decision,.practice,.field-feature) :is(p,h2){text-align:left;max-width:74ch;margin:0 0 10px}
+body main#main :is(.matchup-decision,.practice,.field-feature) p{font-size:1rem;line-height:1.58}
+body main#main :is(.matchup-decision,.practice,.field-feature) h2{font-size:clamp(1.22rem,2vw,1.6rem)}
+body main#main .field-feature .eyebrow{display:block;margin-bottom:7px}
+body[data-page="/guides/choosing-counters"] main#main :is(.hero,.prose){text-align:left;max-width:74ch;margin-inline:auto}
+body[data-page="/guides/choosing-counters"] main#main :is(h1,h2,h3,p,li){text-align:left}
+body[data-page="/guides/choosing-counters"] main#main .prose :is(p,li){font-size:1rem;line-height:1.7}
+body[data-page="/guides/choosing-counters"] main#main .prose h3{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);color:var(--accent)}
+body[data-page="/guides/choosing-counters"] main#main .prose a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:600px){
+ body main#main :is(.matchup-decision,.practice,.field-feature) p{font-size:15px}
+}
