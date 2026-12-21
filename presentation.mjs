@@ -1,3 +1,4 @@
+import {digest} from './digest.mjs';
 import {adorn} from './insignia.mjs';
 import {art} from './emblems.mjs';
 import {effect,showEffects} from './effects.mjs';
@@ -105,7 +106,7 @@ async function home(db,ids){
  }catch{panel.remove()}
 }
 function eventId(card){
- return 'schedule-'+card.dataset.start+'-'+$('h3',card).textContent.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,72);
+ return 'schedule-'+card.dataset.start+'-'+$('h3,.digest-title',card).textContent.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,72);
 }
 function calendar(){
  const bar=$('.live-filter-bar');if(!bar)return;
@@ -136,7 +137,7 @@ function calendar(){
   let last='';
   for(const [day,action,c] of upcoming){
    if(day!==last)rows.append(make('h3','',date.format(new Date(day))));last=day;
-   const a=make('a','',$('h3',c).textContent);a.href='#'+c.id;
+   const a=make('a','',$('h3,.digest-title',c).textContent);a.href='#'+c.id;
    a.prepend(make('small',action==='Ends'?'ending':'',action));rows.append(a);
   }
   if(!last)rows.append(make('p','','No scheduled dates for this category.'));
@@ -260,6 +261,7 @@ function cards(root,db){
   const label=$('.badge',title);
   if(label&&meta.textContent.includes('7★ available')){
    const badge=make('span','rarity-gem','7★');badge.title='7-star available';label.after(badge);
+   meta.textContent=meta.textContent.replace(/^7★ available\s*·\s*/,'');
   }
   if(label&&['star-lord-kitty-pryde','doctor-doom-doomsday','doctor-doom-stellar-forged','magik-stellar-forged'].includes(id)&&todayKey().startsWith('2026-12'))label.after(make('span','recent-tag','New'));
   if(label&&id==='beast'&&todayKey().startsWith('2026-12'))label.after(make('span','recent-tag','Updated'));
@@ -304,12 +306,17 @@ export function polish(db){
  if(location.pathname.includes('/tools/banquet-2026'))return;
  privacy();const ids=recent();
  home(db,ids);adorn();profile();roster(db);filters();
- if($('.live-filter-bar')){
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',calendar,{once:true});
-  else calendar();
+ if($('.live-filter-bar,.news-card')){
+  const setup=()=>{calendar();digest()};
+  if(!document.getElementById('live-event-source'))setup();
+  else window.addEventListener('DOMContentLoaded',setup,{once:true});
  }
  const update=root=>{
   cards(root,db);
+  for(const link of root.querySelectorAll('.loadout-card h2 a,.card-link span[aria-hidden=true]')){
+   if(link.textContent.trim().endsWith('↗')&&!link.children.length)
+    link.replaceChildren(link.textContent.trim().slice(0,-1),art('direction'));
+  }
   if(root.id==='counter-results')matchup(root,db);
   if(root.id==='champ-results'||root.id==='search-results')highlight(root);
   for(const empty of root.querySelectorAll('.empty'))if(!$('.mark',empty))empty.prepend(art(root.id==='saved-results'?'star':'search'));

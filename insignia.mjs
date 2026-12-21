@@ -24,6 +24,7 @@ function illustration(card,key){
  const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',d);svg.append(path);card.prepend(svg);
 }
 export function adorn(){
+ pageIdentity();
  for(const tile of document.querySelectorAll('.guide-hub-card,body[data-page="/tools"] .boss-grid>a.panel')){
   illustration(tile,tile.pathname.split('/').filter(Boolean).pop());
  }
@@ -54,5 +55,54 @@ export function adorn(){
   const boss=home.querySelector(':scope > .boss-grid');
   if(boss)boss.after(guides);
   else home.append(guides);
+ }
+}
+
+const directories={
+ champions:['Champion directory','helmet','Search by name, class, ability or immunity.'],
+ counters:['Counter Finder','swords','Choose a defender to see counters and fight plans.'],
+ roster:['My roster','shield','Mark champions as owned to see your picks in Counter Finder. Saved in this browser.'],
+ compare:['Compare champions','swap','Pick up to three champions to compare side by side.'],
+ saved:['Saved champions','star'],
+ tools:['Planning tools','tools',''],
+ guides:['Game guides','book',''],
+ quests:['Story quests','target','Choose an act to find boss mechanics and counters.'],
+ masteries:['Mastery setups','bolt','Start with core masteries, then choose a build for your playstyle.'],
+ search:['Search Summoner Index','search'],
+ loadouts:['Relics & Stat Focus','gem'],
+ coverage:['Guide coverage','eye'],
+ feedback:['Send feedback','news']
+};
+function pageIdentity(){
+ const entry=directories[document.body.dataset.page?.slice(1)];
+ const title=document.querySelector('main>.hero h1');
+ if(title&&entry){
+  const [name,icon,description]=entry;
+  title.closest('.hero').classList.add('directory-heading');
+  title.parentElement.querySelector('.eyebrow')?.remove();
+  title.replaceChildren(art(icon),name);
+  const intro=title.parentElement.querySelector('p');
+  if(intro&&description!==undefined){
+   if(description)intro.textContent=description;
+   else intro.remove();
+  }
+ }
+ const notice=document.querySelector('#roster-manager>.notice');
+ if(notice){
+  const help=document.createElement('details'),label=document.createElement('summary');
+  help.className='roster-help';label.textContent='Saving and backing up your roster';
+  notice.replaceWith(help);help.append(label,notice);
+ }
+ for(const card of document.querySelectorAll('.boss-card')){
+  const rail=card.querySelector('.boss-art');
+  if(!rail)continue;
+  rail.querySelector('span')?.replaceWith(art('target'));
+  const arrow=card.querySelector('h3 span');
+  if(arrow?.textContent.trim()==='↗')arrow.replaceWith(art('direction'));
+  if(rail.querySelector('small')&&card.querySelector('.eyebrow')?.textContent.startsWith('STORY QUEST ·'))card.querySelector('.eyebrow').remove();
+ }
+ for(const label of document.querySelectorAll('.boss-fast-grid article>span')){
+  const icon={DO:'target',BRING:'shield',AVOID:'alert'}[label.textContent.trim()];
+  if(icon)label.prepend(art(icon));
  }
 }
