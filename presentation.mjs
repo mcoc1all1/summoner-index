@@ -1,3 +1,4 @@
+import {adorn} from './insignia.mjs';
 import {art} from './emblems.mjs';
 import {effect,showEffects} from './effects.mjs';
 import {applyRosterUpdates} from './roster-updates.mjs';
@@ -67,10 +68,13 @@ async function home(db,ids){
  const wrap=make('section','home-browse');host.after(wrap);
  function shelf(title,icon,keys,canClear){
   const entries=keys.map(id=>byId.get(id)).filter(Boolean);if(!entries.length)return;
-  const box=fold(title,icon),grid=make('div','mini-links');
+  const box=fold(title,icon,canClear?'history-shelf':'roster-shelf'),grid=make('div','mini-links');
+  box.open=matchMedia('(min-width:1000px)').matches;
   for(const c of entries){
    const a=link('/champions/'+c.id,c.name);
-   if(c.class){a.classList.add(c.class.toLowerCase());a.prepend(art(c.class.toLowerCase()))}
+   if(c.class){
+    a.classList.add(c.class.toLowerCase());a.prepend(art(c.class.toLowerCase()));
+   }else a.prepend(art('helmet'));
    grid.append(a);
   }
   box.append(grid);wrap.append(box);
@@ -211,7 +215,8 @@ function matchup(root,db){
   const idx=cycle.indexOf(attacker);
   const tag=make('div','versus'),opponent=link('/champions/'+defender.id,defender.name,defender.class.toLowerCase());
   opponent.prepend(art(defender.class.toLowerCase()));
-  tag.append(make('small','','VS'),opponent);head.append(tag);
+  tag.append(make('small','','VS'),opponent);
+  opponent.append(make('span','defender-label',defender.class));head.append(tag);
   if(idx>=0&&cycle.includes(defender.class)){
    const advantage=cycle[(idx+1)%6]===defender.class;
    const weak=cycle[(idx+5)%6]===defender.class;
@@ -222,6 +227,8 @@ function matchup(root,db){
   }
   if($('.ownership.owned',card))card.classList.add('in-collection');
   const plan=$('.counter-glance-plan',card);
+  const prompt=$('.ownership:not(.owned,.not-owned)',card);
+  if(prompt&&plan)plan.closest('.counter-glance')?.after(prompt);
   if(plan){
    const abilities=[...card.querySelectorAll('.counter-context > .chips .chip')].slice(0,3);
    if(abilities.length){
@@ -243,6 +250,11 @@ function highlight(root){
 function cards(root,db){
  for(const el of root.querySelectorAll('.champion-card:not(.identified)')){
   el.classList.add('identified');
+  const seal=$('.avatar .sigil',el);
+  if(seal){
+   const stamp=seal.cloneNode(true);stamp.classList.add('plate-seal');
+   $('.champion-card-identity',el)?.append(stamp);
+  }
   const title=$('.champion-card-title',el),meta=$('.coverage-label',el),id=$('[data-save]',el)?.dataset.save;
   if(!title||!meta)continue;
   const label=$('.badge',title);
@@ -291,7 +303,7 @@ function filters(){
 export function polish(db){
  if(location.pathname.includes('/tools/banquet-2026'))return;
  privacy();const ids=recent();
- home(db,ids);profile();roster(db);filters();
+ home(db,ids);adorn();profile();roster(db);filters();
  if($('.live-filter-bar')){
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',calendar,{once:true});
   else calendar();
