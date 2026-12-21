@@ -39,7 +39,9 @@ function relative(card,state){
   const time=new Date(live?card.dataset.closes:card.dataset.opens);
   const stamp=time.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
   const remaining=time.getTime()-Date.now();
-  const countdown=remaining>0&&remaining<=48*3600000?' · '+Math.ceil(remaining/3600000)+(live?'h left':'h to start'):'';
+  const minutes=Math.ceil(remaining/60000);
+  const duration=(minutes>=60?Math.floor(minutes/60)+'h ':'')+(minutes%60?minutes%60+'m':'');
+  const countdown=remaining>0&&remaining<=48*3600000?' · '+duration.trim()+(live?' left':' to start'):'';
   return (live?'Ends ':'Opens ')+stamp+countdown;
  }
  if(state==='upcoming'){
