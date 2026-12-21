@@ -8,8 +8,13 @@ import {fileURLToPath} from 'node:url';
 import {applyGuideCopy} from './guide-copy.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const calculatorDir=path.join(root,'tools','banquet-2026');
+const snapshot=()=>fs.readdirSync(calculatorDir).sort().map(name=>[name,createHash('sha256').update(fs.readFileSync(path.join(calculatorDir,name))).digest('hex')]);
+const calculatorBefore=snapshot();
 const guidePresentation=applyGuideCopy(root);
 console.log('Guide copy updated:',JSON.stringify(guidePresentation));
+import {publishGuides} from './publish-guides.mjs';
+publishGuides(root);
 const staticExt=/\.(?:mjs|js|css|json)$/;
 const fingerprinted=/^(.+)\.([a-f\d]{16})\.(mjs|js|css|json)$/;
 const names=fs.readdirSync(root).filter(n=>
@@ -49,6 +54,7 @@ const visit=dir=>{
  for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
   if(entry.name==='.git'||entry.name==='node_modules')continue;
   const file=path.join(dir,entry.name);
+  if(file===path.join(root,"tools","banquet-2026"))continue;
   if(entry.isDirectory()){visit(file);continue;}
   if(!entry.isFile()||!entry.name.endsWith('.html'))continue;
   visited++;
@@ -115,3 +121,5 @@ if(!theme.includes('./'+assets['boss-prep.mjs']))
 console.log('Site assets version '+version+': '+names.length+' assets; '+
  visited+' HTML pages checked; '+pagesChanged+' updated; '+
  linkedAssets+' references; '+assetFiles+' new/changed asset copies.');
+
+if(JSON.stringify(snapshot())!==JSON.stringify(calculatorBefore))throw Error('Calculator files must remain unchanged');

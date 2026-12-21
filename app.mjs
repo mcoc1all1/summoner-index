@@ -175,7 +175,7 @@ function setupMobileHomePriority(){
  quickFinder.append(summary);
  const arrange=()=>{
   if(phone.matches){
-   main.insertBefore(quickFinder,proof);
+   main.insertBefore(quickFinder,workspace);
    quickFinder.append(finder);
    main.insertBefore(eventCard,proof);
    document.body.classList.add('mobile-home-task-first');
@@ -234,7 +234,7 @@ function setupMobileHomeCoverage(){
  if(!coverage||!finder)return;
  const disclosure=document.createElement('details');
  disclosure.className='home-coverage-disclosure';
- disclosure.open=true;
+ disclosure.open=false;
  const summary=document.createElement('summary');
  const count=document.createElement('strong');
  count.textContent=coverage.querySelector('strong')?.textContent.trim()||'Some opponents';
@@ -248,8 +248,8 @@ function setupMobileHomeCoverage(){
    finder.after(disclosure);
    disclosure.open=false;
   }else{
-   finder.before(disclosure);
-   disclosure.open=true;
+   finder.after(disclosure);
+   disclosure.open=false;
   }
  };
  phone.addEventListener('change',arrange);
@@ -259,15 +259,7 @@ setupMobileHomeCoverage();
 
 // The quick loop is enough for a phone's initial scan. All numbered steps
 // remain available, and desktop retains the fully expanded instructions.
-function setupMobileFightSteps(){
- const details=[...document.querySelectorAll('.play-plan .fight-step-details')];
- if(!details.length)return;
- const phone=window.matchMedia('(max-width:800px)');
- const sync=()=>{for(const item of details)item.open=!phone.matches;};
- phone.addEventListener('change',sync);
- sync();
-}
-setupMobileFightSteps();
+// Fight steps expand on request at every viewport size.
 
 // 2026-11-16 mobile visual-density audit. Keep complete, accessible source
 // content in the document and restore the original desktop order on resize.
@@ -421,6 +413,10 @@ function catalogForPage(){
 import {applyRosterUpdates} from './roster-updates.mjs';
 const db=needsCatalog?await fetch(base+catalogs[catalogForPage()]).then(r=>{if(!r.ok)throw Error('Content unavailable');return r.json();}).catch(()=>null):null;
 applyRosterUpdates(db);
+if(db?.counters){
+ const {addPlans}=await import('./matchups.mjs');
+ addPlans(db);
+}
 function toast(text){const t=$('#toast');if(!t)return;t.textContent=text;t.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.hidden=true,3500);}
 function track(name,properties={}) { window.dispatchEvent(new CustomEvent('fieldguide:analytics',{detail:{name,properties}}));}
 function readSaved(){try{const ids=JSON.parse(localStorage.getItem('fieldguide:saved')||'[]');return Array.isArray(ids)?(db?ids.filter(id=>db.champions.some(c=>c.id===id)):ids):[];}catch{return [];}}
@@ -467,11 +463,11 @@ if(db){
  for(const host of document.querySelectorAll('[data-boss-counters]'))host.innerHTML=groupedCounterResults(db,host.dataset.bossCounters,'questing',readRoster(db).champions);
  const finder=$('#finder');
  if(finder){
-  const choices=[...$('#opponent').options].map(o=>({id:o.value,label:o.textContent,research:o.parentElement.tagName==='OPTGROUP'&&o.parentElement.label.startsWith('Research only')}));
+  const choices=[...$('#opponent').options].map(o=>({id:o.value,label:o.textContent,research:o.parentElement.tagName==='OPTGROUP'&&o.parentElement.label.startsWith('Mechanics only')}));
   const matchingOptions=(matched)=>[false,true].map(research=>{
    const items=matched.filter(o=>o.research===research);
    if(!items.length)return '';
-   const label=research?'Research only — no named counters yet':'Source-linked counter ideas';
+   const label=research?'Mechanics only':'Counter picks';
    return '<optgroup label="'+e(label)+'">'+items.map(o=>'<option value="'+e(o.id)+'">'+e(o.label)+'</option>').join('')+'</optgroup>';
   }).join('');
   const syncFinderChoice=()=>{
@@ -479,23 +475,24 @@ if(db){
    finder.querySelector('button').disabled=!selected;
    finder.querySelector('button').textContent=selected?.research?'Explore mechanic notes →':'Find my counters →';
    const status=$('#opponent-status');
-   if(status)status.textContent=selected?.research?'Research only: no named counters yet.':'Choose an opponent with source-linked matchup ideas.';
+   if(status)status.textContent=selected?.research?'Matchup notes available. No named pick yet.':'Choose an opponent to see the fight plan.';
   };
   $('#opponent-query')?.addEventListener('input',event=>{
    const q=event.target.value.trim().toLowerCase(),previous=$('#opponent').value;
-   const matched=choices.filter(o=>o.label.toLowerCase().includes(q));
+   const normalize=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'');
+   const matched=choices.filter(o=>normalize(o.label).includes(normalize(q)));
    $('#opponent').innerHTML=matchingOptions(matched);
    if(matched.some(o=>o.id===previous))$('#opponent').value=previous;
    syncFinderChoice();
    const status=$('#opponent-status');
-   if(status)status.textContent=matched.length?matched.length+' opponents match'+(choices.find(o=>o.id===$('#opponent').value)?.research?' · selected: research only':''):'No matching opponents';
+   if(status)status.textContent=matched.length?matched.length+(matched.length===1?' opponent matches':' opponents match')+(choices.find(o=>o.id===$('#opponent').value)?.research?' · matchup notes':''):'No matching opponents';
   });
   $('#opponent').addEventListener('change',syncFinderChoice);
   if(db.champions.some(c=>c.id===params.get('opponent'))||db.bosses.some(c=>c.id===params.get('opponent')))$('#opponent').value=params.get('opponent');
   if(db.gameModes.some(m=>m.id===params.get('mode')))$('#mode').value=params.get('mode');
   syncFinderChoice();
   finder.addEventListener('submit',event=>{event.preventDefault();track('counter_search',{opponent:$('#opponent').value,mode:$('#mode').value});location.href=`${base}/counters/${$('#opponent').value}${$('#mode').value?'?mode='+$('#mode').value:''}`;});
-  if(route==='/counters'&&params.has('opponent'))location.replace(`${base}/counters/${$('#opponent').value}${$('#mode').value?'?mode='+$('#mode').value:''}`);
+  if(route==='/counters'&&params.has('opponent')&&$('#opponent').value)location.replace(`${base}/counters/${$('#opponent').value}${$('#mode').value?'?mode='+$('#mode').value:''}`);
  }
  if($('#champ-results')){
   $('#champ-query').value=params.get('q')||'';

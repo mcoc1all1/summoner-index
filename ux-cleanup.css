@@ -1304,3 +1304,22 @@ body[data-page="/twitch-drops"] :is(a,summary):focus-visible{outline:2px solid #
 @media(max-width:800px){
  body[data-page="/champions"] main#main>.search-landing-guidance{order:12}
 }
+
+/* Keep the first decision ahead of secondary navigation. */
+body[data-page="/"] #main > .home-proof,
+body[data-page="/"] #main > .coverage-link {display:none!important}
+#season-links{display:flex;gap:.65rem;flex-wrap:wrap;margin:1rem 0}
+#season-links a{display:flex;align-items:center;min-height:44px;padding:.65rem 1rem;border:1px solid var(--line);border-radius:14px;background:var(--panel);font-weight:700}
+#season-links a:first-child{background:#6636b8;color:white}
+main .counter-card .counter-glance{display:block!important}
+main .counter-card .counter-glance p{line-height:1.55;margin:.65rem 0}
+main .counter-card details.counter-context>summary{cursor:pointer;min-height:44px;padding:.75rem 0}
+main[data-generated-matchup] #counter-results{display:grid;gap:1rem;margin-top:1rem}
+main[data-generated-matchup] .quick-row{display:flex;flex-wrap:wrap;gap:1rem;margin:1rem 0}
+body[data-page="/methodology"] main .panel{max-width:76ch;line-height:1.65}
+@media(max-width:800px){
+ #season-links a{flex:1 1 42%;justify-content:center;text-align:center;font-size:.88rem}
+ #season-links a:first-child{flex-basis:100%}
+ main .counter-card{min-width:0;overflow-wrap:anywhere}
+ main .counter-card .counter-glance{padding:.75rem}
+}

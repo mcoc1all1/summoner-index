@@ -235,6 +235,7 @@ export function applyGuideCopy(root) {
   for(const item of fs.readdirSync(dir,{withFileTypes:true})){
    if(item.name==='.git'||item.name==='node_modules')continue;
    const p=path.join(dir,item.name);
+   if(p===path.join(root,'tools','banquet-2026'))continue;
    if(item.isDirectory()){walk(p);continue;}
    if(!item.isFile()||!item.name.endsWith('.html'))continue;
    const rel=path.relative(root,p).replaceAll(path.sep,'/');
