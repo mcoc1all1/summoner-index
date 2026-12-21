@@ -1,3 +1,4 @@
+import {applyEmblems} from "./emblems.mjs";
 const one=(s,root=document)=>root.querySelector(s);
 const all=(s,root=document)=>Array.from(root.querySelectorAll(s));
 const phone=matchMedia('(max-width:800px)');
@@ -197,6 +198,7 @@ export function enhanceReader(){
   if(dates&&head)head.after(dates);
  }
  coverage();roster();opponentDirectory();filters();directory();comparison();profile();
+ applyEmblems();
 }
 function coverage(){
  const rows=one('#research-rows');if(!rows)return;
