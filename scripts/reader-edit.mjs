@@ -1,3 +1,4 @@
+import {gearCopy} from '../gear-copy.mjs';
 import {counterResults} from '../components.mjs';
 import {addPlans} from '../matchups.mjs';
 import {applyRosterUpdates} from '../roster-updates.mjs';
@@ -11,6 +12,8 @@ export function readerEdit(root){
  const named=new Set(db.counters.map(c=>c.defenderId));
  return (html,url)=>{
   const [,category,id]=url.split('/');
+  if(category==='counters'&&!id)return html.replace('<p class="muted">Research-only pages do not present unverified attacker choices as tested counters.</p>','');
+  if(category==='loadouts')return gearCopy(html);
   if(!id)return html;
   if(category==='champions'){
    let s=html.replace(/<p class="muted rotation-source">Follow the fight plan while accounting for the opponent’s abilities and active nodes.<\/p>/g,'')
@@ -21,7 +24,7 @@ export function readerEdit(root){
      return steps.join(' → ')===line&&steps.length===(list.match(/<li>/g)||[]).length?list:all;
     });
    if(!named.has(id))s=s.replace(new RegExp('<a href="/counters/'+id+'/?">Matchup notes →</a>','g'),'');
-   return s;
+   return gearCopy(s);
   }
   if(category!=='counters')return html;
   let s=html.replace(/<p class="muted counter-research-disclaimer">[^<]+<\/p>/g,'<p class="muted counter-research-disclaimer">These ability matches are outside the roster and mode filters.</p>')
@@ -29,6 +32,7 @@ export function readerEdit(root){
    .replace(/<details class="score-note">[\s\S]*?<\/details>/g,'')
    .replace('A practical shortlist, with the conditions that matter. These are community recommendations and editorial analysis.','Compare fight plans by mode or filter by your roster.')
    .replace('These picks address specific abilities. Check the active nodes before choosing.','Base kit matchups');
+  s=s.replace(/<details class="(?:counter-research-expander|companion-detail)"><summary>(?:Explore more ability options|More ability options)<\/summary><section class="panel counter-research"[\s\S]*?<\/details>/g,block=>block.includes('No reliable utility category is mapped')&&!block.includes('href="/champions?')&&!block.includes('href="/champions/?')&&block.split('counter-research-card').length===2?'':block);
   if(!named.has(id)){
    // Keep old links usable. Send players straight to the kit from listings.
    return s.replace(' Check the full kit before choosing an attacker.','')

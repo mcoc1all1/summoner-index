@@ -1,3 +1,4 @@
+import {gearCopy} from './gear-copy.mjs';
 import {loadoutCoverage} from './loadout-coverage.mjs';
 import {referenceLoadout} from './reference.mjs';
 import {escapeHtml as e} from './domain.mjs';
@@ -74,7 +75,8 @@ function originalRelicChoice(db,c){
   '</details><p class="muted">Original editorial research · '+e(x.checkedAt)+' · not independently gameplay-tested</p></div>';
 }
 
-export function loadoutPanel(db,c){
+export function loadoutPanel(db,c){return gearCopy(renderLoadout(db,c))}
+function renderLoadout(db,c){
  if(c.loadoutException){const x=c.loadoutException;return `<section class="loadout-notes"><p class="eyebrow">ELIGIBILITY REVIEW REQUIRED</p><h3>Confirm the event champion first</h3><p>${e(x.reason)}</p><p>${e(x.nextStep)}</p><p class="muted">Editorial review: ${e(x.reviewedAt)} · No relic or focus assigned</p><ul>${x.sourceIds.map(id=>{const s=db.sources.find(s=>s.id===id);return `<li><a href="${e(s.url)}" target="_blank" rel="noopener noreferrer">${e(s.title)}</a></li>`;}).join('')}</ul></section>`;}
  const l=c.loadout;if(!l){
   const f=c.focusTrial;
