@@ -35,13 +35,13 @@ export function setupLookup(recent){
    const row=document.createElement('div'),label=document.createElement('span'),hint=document.createElement('small');
    row.setAttribute('role','option');row.id='match-'+i;row.setAttribute('aria-selected','false');
    label.textContent=c.name;
-   hint.textContent=guides?(q?c.kind:'Recent'):c.pick?(c.kind==='Boss'?'Boss counters':'Counters'):'Matchup notes';
+   hint.textContent=guides?(q?c.kind:'Recent'):c.pick?(c.kind==='Boss'?'Boss counters':'Counters'):c.kind==='Boss'?'Boss guide':'Champion guide';
    row.append(label,hint);row.onmousedown=e=>e.preventDefault();row.onclick=()=>go(c);list.append(row);
   });
   list.hidden=false;input.setAttribute('aria-expanded','true');
  }
  function go(c){
-  location.assign(base+(guides?'/champions/':'/counters/')+encodeURIComponent(c.id)+'/');
+  location.assign(base+(guides?'/champions/':!c.pick?(c.kind==='Boss'?'/bosses/':'/champions/'):'/counters/')+encodeURIComponent(c.id)+'/');
  }
  function selectMode(i){
   guides=i===1;

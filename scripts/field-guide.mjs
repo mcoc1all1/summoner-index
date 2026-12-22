@@ -1,9 +1,21 @@
+import {readerEdit} from './reader-edit.mjs';
+import {guides} from './strategy.mjs';
 import {decisions} from './decisions.mjs';
 import {escapeHtml as esc} from '../domain.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const practice={
+ 'okoye':['When to hold Special 2','Test two openings against an opponent with Evade. In one, start with a Parry. In the other, dodge a hit and look for Ensnare. Track how long you have left when you reach two bars.','If the timer is running out, dodge again before committing. Against Spider-Woman, check your own Power Sting timer as well. You need both a safe hit and a safe Special activation.'],
+ 'titania':['Save Haymaker for the second opening','Take a fight where you usually spend Haymaker immediately. On the next attempt, bait the defender’s first Special before using the burst window. Count the hits that actually connect during Haymaker.','If the defender spends the window blocking or throwing a Special, move the setup later. Against Dormammu, check whether damage follows a buff expiring or a separate node trigger. Buff immunity only covers the first problem.'],
+ 'warlock':['Measure the gap between Infections','Against a healing defender, watch the health bar during the first Infection and immediately after it expires. Note the number of hits you need to get the next one running.','If the defender recovers more during the gap than your Special removes, bait their Special earlier. This leaves you room to rebuild Infection instead of waiting for an opening while they heal.'],
+ 'archangel':['Identify the missing step','After your first Heavy, count the Bleeds. Block a contact hit when safe and check for Poison. After the next Heavy, look for a Neurotoxin. The first missing effect tells you where the rotation broke.','Repeat the test before blaming immunity because the applications involve chance. If effects appear briefly and disappear, check for Purify. When relying on ability accuracy reduction, include awakening and signature level in your decision.'],
+ 'falcon':['Plan around the last second of Lock On','Against Thing, take a screenshot or note the Rock Stack count just before your scan. Compare it after the first combo. If the count holds steady, use the remaining timer to decide whether a second full combo fits.','Try ending a hit early and backing out before cooldown. Compare the space you have left with a full combo that ends against the wall. That space is what lets you safely scan again.'],
+ 'wiccan':['Cast Silence before the buff trigger','Try a Medium followed by four Lights. Look for Neutralize and use a different spell while it is active to pause your spell timers. Check whether the next attempted buff actually fails.','A buff already on the opponent can outlast your setup. Against Hulkling, inspect Indestructible before using Special 2. If it is still up, wait for it to expire and renew your control first.'],
+ 'doctor-octopus':['Choose the leading Research category','For a healing matchup, land basic hits and watch Biology. Compare it with Physics just before using Special 1. If Physics overtakes it while you bait a Special, you may get power control when you wanted Heal Block.','Once the right Breakthrough is active, refresh it with Special 1. Compare the duration with a Heavy finish on a separate run so you can see the cost of consuming the effect.'],
+ 'spider-woman':['Count the damage after the Special','Build Fury while keeping the opponent close to one bar. Spend the buffs with Special 1, then back away to draw out the opponent’s Special. Count the damage after Power Sting triggers.','Repeat from the same opening but fire when the opponent has little power. If your Stings expire before the opponent spends power, adjust their power bar before building more Fury.'],
+ 'iron-fist':['Time an Armor Break window','Against Killmonger, watch the Armor Break icon and the Reverb cycle together. Begin with short combos and check whether the armor is still down when you reach a bar of power.','Try spending a Special immediately after a fresh Armor Break. Compare your remaining health with a run where you wait for a longer combo. If the debuff is removed early, use the Reverb downtime instead.'],
+
  'beast':['When to spend your power','Compare two openings against the same defender. In the first, fire a Special as soon as you have the power. In the second, build several Ruptures and spend before they expire. Compare the health removed by the end of the next combo, including the damage ticks. That tells you whether waiting for extra stacks pays off in this fight.','If the defender keeps purifying Rupture, shorten the setup. On a path with unavoidable Bleed or Coldsnap, budget for the remaining damage even if the first tick looks small. Against Tech, do not count on Thorns healing to recover a bad exchange.'],
  'star-lord-kitty-pryde':['Choose the opening by the node','Use a non-contact parry to set up the Element Gun when a conventional contact parry would fail. Check which effect you actually received before deciding to push the defender over another power bar. If you needed Suppression and did not get it, bait the Special first.','On a combo requirement, compare the counter before and after your string. Light hits can keep the defender occupied without progressing the objective. If the target is time-sensitive, build around the hits that advance it or choose a different attacker.'],
  'doctor-doom-doomsday':['Plan the Heavy before spending Poison','After a Medium, look for Poison on the opponent. If it was purified, the next Heavy charge has nothing to convert into your stun. Wait for another application or punish a long recovery. When the stun works, release the Heavy in time to land the hit that starts the aura.','On defence, treat the aura and the Poison as two separate problems. An attacker immune to Poison can disrupt the setup. If the aura is already running, check Auto-Block and the knockdown response before using a Heavy or a multi-hit Special.'],
@@ -48,7 +60,7 @@ const article=`<main id="main" tabindex="-1"><nav class="crumbs" aria-label="Bre
 <p class="muted">These examples explain base mechanics. Check the current node text and your champion’s abilities before spending items. Each linked matchup includes its own conditions and references.</p></div></main>`;
 
 const base='https://summonerindex.com';
-function publishArticle(root){
+function publishArticle(root,guidePath,title,summary,article){
  const location=path.join(root,guidePath,'index.html');
  const schema={'@context':'https://schema.org','@type':'Article',headline:title,description:summary,url:base+guidePath,datePublished:'2026-12-22',author:{'@type':'Organization',name:'MCOC 1ALL1',url:base+'/about/'}};
  const page=fs.readFileSync(path.join(root,'methodology/index.html'),'utf8')
@@ -59,8 +71,8 @@ function publishArticle(root){
  .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g,'')
  .replace('</head>','<script type="application/ld+json">'+JSON.stringify(schema)+'</script></head>')
  .replace(/https:\/\/summonerindex\.com\/methodology\/?"/g,base+guidePath+'"')
- .replace('data-page="/methodology"','data-page="/guides/choosing-counters"')
- .replace('path=%2Fmethodology','path=%2Fguides%2Fchoosing-counters')
+ .replace('data-page="/methodology"','data-page="'+guidePath.slice(0,-1)+'"')
+ .replace('path=%2Fmethodology','path='+encodeURIComponent(guidePath.slice(0,-1)))
  .replace('property="og:type" content="website"','property="og:type" content="article"');
  if(!page.includes('content="index,follow"')||!page.includes('<link rel="canonical" href="'+base+guidePath+'"'))throw Error('Guide template changed');
  fs.mkdirSync(path.dirname(location),{recursive:true});
@@ -102,6 +114,10 @@ function improve(html,route){
   if(route==='/')s=s.replace(/<section class="panel live-home-callout">[\s\S]*?<\/section>/,m=>m+feature);
  }
  const [,section,id]=route.split('/');
+ if(route==='/guides/'){
+  const shelf='<section class="guide-hub-section"><h2>Strategy guides</h2><ul>'+guides.map(([slug,name])=>'<li><a href="/guides/'+slug+'/">'+esc(name)+'</a></li>').join('')+'</ul></section>';
+  s=s.replace(/<!--strategy-list-->[\s\S]*?<!--end-list-->/g,'').replace('<section class="guide-hub-section">','<!--strategy-list-->'+shelf+'<!--end-list--><section class="guide-hub-section">');
+ }
  if(section==='counters'&&id){
   s=s.replace(/<article class="counter-card"[^>]*>[\s\S]*?<\/article>/g,concise);
   s=s.replace(/<!--decision-->[\s\S]*?<!--end-decision-->/g,'');
@@ -120,13 +136,21 @@ function improve(html,route){
  if(section==='champions'&&Object.hasOwn(practice,id)){
   const [h,a,b]=practice[id];
   s=s.replace(/<!--practice-->[\s\S]*?<!--end-practice-->/g,'')
-   .replace(/<details class="panel"><summary>References/,m=>'<!--practice--><section class="panel practice"><h2>'+esc(h)+'</h2><p>'+esc(a)+'</p><p>'+esc(b)+'</p></section><!--end-practice-->'+m);
+   .replace(/<section id="field-notes"|<details class="panel"><summary>References/,m=>'<!--practice--><section class="panel practice"><h2>'+esc(h)+'</h2><p>'+esc(a)+'</p><p>'+esc(b)+'</p></section><!--end-practice-->'+m);
  }
  return s;
 }
 
 export function editSite(root){
- publishArticle(root);
+ const revise=readerEdit(root);
+ publishArticle(root,guidePath,title,summary,article);
+ for(const [slug,name,intro,sections] of guides){
+  const body=article.slice(0,article.indexOf('<header'))+
+   '<header class="hero"><div><span class="eyebrow">Strategy guide</span><h1>'+esc(name)+'</h1><p>'+esc(intro)+'</p></div></header><div class="prose"><p class="muted">Summoner Index · 22 December 2026</p>'+
+   sections.map(([heading,paragraph])=>'<h2>'+esc(heading)+'</h2><p>'+paragraph+'</p>').join('')+
+   '<p><a href="/guides/">Browse all strategy guides →</a></p></div></main>';
+  publishArticle(root,'/guides/'+slug+'/',name,intro,body);
+ }
  const pages=new Map();
  function visit(dir){
   for(const item of fs.readdirSync(dir,{withFileTypes:true})){
@@ -143,7 +167,7 @@ export function editSite(root){
  }
  for(const [url,file] of pages){
   const original=fs.readFileSync(file,'utf8');
-  const revised=improve(original,slash(url))
+  const revised=revise(improve(original,slash(url)),slash(url))
    .replace(/https:\/\/summonerindex\.com(\/[a-z0-9/-]+)(?=")/g,(full,p)=>base+slash(p))
    .replace(/(<a\b[^>]*?\bhref=")(\/[a-z0-9/-]+)(?=["?#])/g,(full,prefix,p)=>prefix+slash(p));
   if(revised!==original)fs.writeFileSync(file,revised);
@@ -151,5 +175,9 @@ export function editSite(root){
  const file=path.join(root,'sitemap.xml');
  let sitemap=fs.readFileSync(file,'utf8').replace(/<loc>https:\/\/summonerindex\.com(\/[^<]*)<\/loc>/g,(_,url)=>'<loc>'+base+slash(url)+'</loc>');
  if(!sitemap.includes('<loc>'+base+guidePath+'</loc>'))sitemap=sitemap.replace('</urlset>','  <url><loc>'+base+guidePath+'</loc></url>\n</urlset>');
+ for(const [slug] of guides){
+  const loc='<loc>'+base+'/guides/'+slug+'/</loc>';
+  if(!sitemap.includes(loc))sitemap=sitemap.replace('</urlset>','  <url>'+loc+'</url>\n</urlset>');
+ }
  fs.writeFileSync(file,sitemap);
 }

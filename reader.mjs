@@ -65,8 +65,8 @@ function opponentDirectory(){
  one('summary',block).textContent='All '+options.length+' opponents';
  block.open=true;
  const links=options.map(o=>{
-  const link=el('a','',o.textContent);link.href='/counters/'+encodeURIComponent(o.value);
-  link.append(el('small','',o.parentElement.label==='Mechanics only'?'Notes':'Picks'));return link;
+  const link=el('a','',o.textContent);link.href=(o.parentElement.label==='Mechanics only'?(o.dataset.guide==='bosses'?'/bosses/':'/champions/'):'/counters/')+encodeURIComponent(o.value)+'/';
+  link.append(el('small','',o.parentElement.label==='Mechanics only'?'Guide':'Picks'));return link;
  }).sort((a,b)=>a.firstChild.data.localeCompare(b.firstChild.data));
  groupRows(grid,links,a=>a.firstChild.data,'si-picks');
 }

@@ -1,3 +1,4 @@
+import {matchupCopy} from './matchup-copy.mjs';
 import {matchingProtections,protectionFilterActive,protectionLabel,protectionRecords} from './protections.mjs';
 import {relicName,focusPublicValue,focusEligibilityState} from './loadouts.mjs';
 import {requirementCheck} from './roster.mjs';
@@ -52,6 +53,7 @@ function buildRows(db,c){
 }
 
 export function counterCard(db,c,owned){
+ c=matchupCopy(c);
  const a=db.champions.find(a=>a.id===c.attackerId);
  const rows=buildRows(db,c);
  const ownership=owned?`<p class="ownership owned">Owned · ${e(requirementCheck(c,owned).message)}</p>`:owned===null?'<p class="ownership not-owned">Not in your roster</p>':'<p class="ownership"><a href="/roster">Add to My Roster to check requirements →</a></p>';
@@ -59,12 +61,12 @@ export function counterCard(db,c,owned){
  const needs=c.requirements||{};
  const limits=[needs.awakened===true?'Awakening required':'',needs.minSignature!=null?'Sig '+needs.minSignature+'+':''].filter(Boolean);
  return `<article class="counter-card"><div class="counter-head">${avatar(a)}<div><a href="/champions/${a.id}"><h3>${e(a.name)}</h3></a>${badge(a.class)}</div></div>
- ${ownership}<section class="counter-glance"><p class="eyebrow">${c.baseKit?'Base kit · check node effects':e(names(db,'gameModes',c.modeIds).join(' · '))}</p>
+ ${ownership}<section class="counter-glance"><p class="eyebrow">${c.baseKit?'Base kit':e(c.encounter||names(db,'gameModes',c.modeIds).join(' · '))}${c.baseKit?'':' · '+e(counterConfidence(c,db).label)}</p>
  ${limits.length?'<p class="notice">'+e(limits.join(' · '))+'</p>':''}
- <p>${e(c.why)}</p><p class="counter-glance-plan"><strong>Fight plan</strong> · ${e(c.strategy)}</p><p class="counter-glance-risk"><strong>Watch out</strong> · ${e(c.risks)}</p></section>
- ${c.baseKit?'':`<details class="counter-context"><summary>Conditions and setup</summary>${counterMechanicSummary(db,c)}<div class="chips">${chips(names(db,'abilities',c.abilityIds))}</div>
+ ${c.why?'<p>'+e(c.why)+'</p>':''}<p class="counter-glance-plan"><strong>Fight plan</strong> · ${e(c.strategy)}</p><p class="counter-glance-risk"><strong>Watch out</strong> · ${e(c.risks)}</p></section>
+ ${c.baseKit?'':`<details class="counter-context"><summary>Setup and references</summary>${counterMechanicSummary(db,c)}<div class="chips">${chips(names(db,'abilities',c.abilityIds))}</div>
  ${conditions.length?'<ul>'+conditions.map(v=>'<li>'+e(v)+'</li>').join('')+'</ul>':''}
- ${rows.map(([k,v])=>'<p><strong>'+e(k)+'</strong> · '+e(v)+'</p>').join('')}<p class="muted">${e(c.scoreReason||'')}</p>${sources(db,c.sourceIds)}</details>`}</article>`;
+ ${rows.map(([k,v])=>'<p><strong>'+e(k)+'</strong> · '+e(v)+'</p>').join('')}${sources(db,c.sourceIds)}</details>`}</article>`;
 }
 
 export function bossCard(b){return `<a class="boss-card" href="/bosses/${b.id}"><div class="boss-art ${b.id}" aria-hidden="true"><span>${b.id==='bahamet'?'◈':'⌖'}</span><small>${/^\d/.test(b.chapter)?'ACT ':''}${e(b.chapter)}</small></div><div><span class="eyebrow">${/^\d/.test(b.chapter)?'STORY QUEST':'SPECIAL QUEST'} · ${e(b.chapter)}</span><h3>${e(b.name)}&nbsp;<span>↗</span></h3><p>${e(b.summary)}</p><span class="text-link">Open fight guide →</span></div></a>`;}
@@ -87,7 +89,7 @@ export function counterResults(db,id,mode='',roster=null){
  const cs=roster===null?all:all.filter(c=>requirementCheck(c,owned(c)).eligible);
  const excluded=roster===null?[]:all.filter(c=>owned(c)&&!requirementCheck(c,owned(c)).eligible);
  const explanation=excluded.length?`<details class="notice"><summary>${excluded.length} owned option${excluded.length===1?'':'s'} excluded by recorded requirements</summary><ul>${excluded.map(c=>`<li>${e(db.champions.find(a=>a.id===c.attackerId).name)}: ${e(requirementCheck(c,owned(c)).message)}</li>`).join('')}</ul><a href="/roster">Review your roster →</a></details>`:'';
- return `<p class="result-count">${cs.length} ${cs.length===1?'matchup idea':'matchup ideas'}${mode?' for '+e(names(db,'gameModes',[mode])[0]):''}</p>${roster!==null?'<p class="muted">Showing alternatives from your saved roster and recorded requirements.</p>':''}${explanation}${cs.length?cs.map(c=>(roster===null?'':`<p class="notice roster-check">${e(requirementCheck(c,owned(c)).message)}</p>`)+counterCard(db,c,roster===null?undefined:owned(c))).join(''):'<div class="empty"><h3>No options in this context</h3><p>Try another mode or <a href="/roster">update your roster</a>. An empty result does not mean no counter exists.</p></div>'}`;
+ return `<p class="result-count">${cs.length} ${cs.length===1?'matchup idea':'matchup ideas'}${mode?' for '+e(names(db,'gameModes',[mode])[0]):''}</p>${roster!==null?'<p class="muted">Showing alternatives from your saved roster and recorded requirements.</p>':''}${explanation}${cs.length?cs.map(c=>counterCard(db,c,roster===null?undefined:owned(c))).join(''):'<div class="empty"><h3>No options in this context</h3><p>Try another mode or <a href="/roster">update your roster</a>. An empty result does not mean no counter exists.</p></div>'}`;
 }
 
 export function groupedCounterResults(db,id,mode='',roster=[]){

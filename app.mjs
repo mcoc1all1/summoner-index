@@ -342,12 +342,13 @@ if(db){
    const label=research?'Mechanics only':'Counter picks';
    return '<optgroup label="'+e(label)+'">'+items.map(o=>'<option value="'+e(o.id)+'">'+e(o.label)+'</option>').join('')+'</optgroup>';
   }).join('');
+  const destination=()=>choices.find(o=>o.id===$('#opponent').value)?.research?`${base}/${db.bosses.some(b=>b.id===$('#opponent').value)?'bosses':'champions'}/${$('#opponent').value}/`:`${base}/counters/${$('#opponent').value}${$('#mode').value?'?mode='+$('#mode').value:''}`;
   const syncFinderChoice=()=>{
    const selected=choices.find(o=>o.id===$('#opponent').value);
    finder.querySelector('button').disabled=!selected;
-   finder.querySelector('button').textContent=selected?.research?'Explore mechanic notes →':'Find my counters →';
+   finder.querySelector('button').textContent=selected?.research?'Open fight guide →':'Find my counters →';
    const status=$('#opponent-status');
-   if(status)status.textContent=selected?.research?'Matchup notes available. No named pick yet.':'Choose an opponent to see the fight plan.';
+   if(status)status.textContent=selected?.research?'See abilities and fight tips in the guide.':'Choose an opponent to see the fight plan.';
   };
   $('#opponent-query')?.addEventListener('input',event=>{
    const q=event.target.value.trim().toLowerCase(),previous=$('#opponent').value;
@@ -357,14 +358,14 @@ if(db){
    if(matched.some(o=>o.id===previous))$('#opponent').value=previous;
    syncFinderChoice();
    const status=$('#opponent-status');
-   if(status)status.textContent=matched.length?matched.length+(matched.length===1?' opponent matches':' opponents match')+(choices.find(o=>o.id===$('#opponent').value)?.research?' · matchup notes':''):'No matching opponents';
+   if(status)status.textContent=matched.length?matched.length+(matched.length===1?' opponent matches':' opponents match')+(choices.find(o=>o.id===$('#opponent').value)?.research?' · guide':''):'No matching opponents';
   });
   $('#opponent').addEventListener('change',syncFinderChoice);
   if(db.champions.some(c=>c.id===params.get('opponent'))||db.bosses.some(c=>c.id===params.get('opponent')))$('#opponent').value=params.get('opponent');
   if(db.gameModes.some(m=>m.id===params.get('mode')))$('#mode').value=params.get('mode');
   syncFinderChoice();
-  finder.addEventListener('submit',event=>{event.preventDefault();track('counter_search',{opponent:$('#opponent').value,mode:$('#mode').value});location.href=`${base}/counters/${$('#opponent').value}${$('#mode').value?'?mode='+$('#mode').value:''}`;});
-  if(route==='/counters'&&params.has('opponent')&&$('#opponent').value)location.replace(`${base}/counters/${$('#opponent').value}${$('#mode').value?'?mode='+$('#mode').value:''}`);
+  finder.addEventListener('submit',event=>{event.preventDefault();track('counter_search',{opponent:$('#opponent').value,mode:$('#mode').value});location.href=destination();});
+  if(route==='/counters'&&params.has('opponent')&&$('#opponent').value)location.replace(destination());
  }
  if($('#champ-results')){
   $('#champ-query').value=params.get('q')||'';

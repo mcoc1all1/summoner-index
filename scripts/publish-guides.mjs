@@ -23,7 +23,7 @@ export function publishGuides(root){
  const named=new Set(matches.counters.map(c=>c.defenderId));
  const ids=new Set(opponents.map(c=>c.id));
  for(const p of plans)if(!byId.has(p.attacker)||!byId.has(p.defender))throw Error('Unknown matchup '+p.attacker+' '+p.defender);
- const option=c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>';
+ const option=c=>'<option'+(byId.has(c.id)?'':' data-guide="bosses"')+' value="'+esc(c.id)+'">'+esc(c.name)+'</option>';
  const finder=[true,false].map(has=>'<optgroup label="'+(has?'Counter picks':'Mechanics only')+'">'+opponents.filter(c=>named.has(c.id)===has).sort((a,b)=>a.name.localeCompare(b.name)).map(option).join('')+'</optgroup>').join('');
  const summary=opponents.filter(c=>named.has(c.id)).length+' of '+opponents.length+' opponents';
  const frame=read('counters/abomination/index.html');
@@ -47,7 +47,7 @@ export function publishGuides(root){
    const shell=frame.replace(/<main[\s\S]*?<\/main>/,'@MAIN@').replaceAll('Abomination',name).replaceAll('abomination',id).replaceAll('strategy, caveats, game modes and evidence','a fight plan and risks').replace('@MAIN@',main);
    write(route,shell);
   }
-  if(!profilePage.includes('href="/counters/'+id+'/"')&&!profilePage.includes('href="/counters/'+id+'"')&&profilePage.includes('profile-head')){
+  if(named.has(id)&&!profilePage.includes('href="/counters/'+id+'/"')&&!profilePage.includes('href="/counters/'+id+'"')&&profilePage.includes('profile-head')){
    write(profile,profilePage.replace('</main>','<nav class="quick-row"><a href="/counters/'+id+'">'+(named.has(id)?'Counter picks':'Matchup notes')+' →</a> <a href="/compare?ids='+id+'">Compare →</a></nav></main>'));
   }
  }
@@ -63,7 +63,7 @@ export function publishGuides(root){
    if(p==='index.html'){write(p,homePage(html,roster,opponents,named));continue;}
    if(p==='counters/index.html'){
     html=html.replace(/(<select[^>]*id="opponent"[^>]*>)[\s\S]*?<\/select>/,'$1'+finder+'</select>')
-     .replace(/<p class="muted home-counter-coverage">.*?<\/p>/,'<p class="muted home-counter-coverage"><strong>'+summary+'</strong> have named picks. The rest have matchup notes.</p>')
+     .replace(/<p class="muted home-counter-coverage">.*?<\/p>/,'<p class="muted home-counter-coverage"><strong>'+summary+'</strong> have named picks. Other results open champion or boss guides.</p>')
      .replace(/Choose an opponent\. Research-only entries[^<]*/g,'Pick an opponent to see counters or matchup notes.');
    }
    if(p==='compare/index.html')html=html.replace(/(<select[^>]*data-compare[^>]*>)([\s\S]*?)<\/select>/g,(_,start,body)=>start+body+roster.filter(c=>!body.includes('value="'+c.id+'"')).map(option).join('')+'</select>');
