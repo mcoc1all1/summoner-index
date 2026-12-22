@@ -58,7 +58,7 @@ function decorate(root){
  }
  for(const n of root.querySelectorAll('.coverage-label,.profile-title small'))if(n.textContent.includes('7★ available'))stamp(n,'star');
 }
-const topics=[[/immunit|protection|resistance/i,'shield'],[/fight sequence|how to play|step.by.step/i,'steps'],[/watch out|weakness|avoid|risk/i,'alert'],[/loadout|relic/i,'gem'],[/counter|facing|attacking/i,'swords'],[/stat focus|check in the fight|where the kit/i,'target'],[/signature|ranking up/i,'star'],[/abilit|stands out|kit is built/i,'bolt'],[/at a glance|overview/i,'eye'],[/complete kit|guide/i,'book']];
+const topics=[[/immunit|protection|resistance/i,'shield'],[/fight sequence|how to play|step.by.step/i,'steps'],[/watch out|weakness|avoid|risk/i,'alert'],[/loadout|relic/i,'gem'],[/counter|facing|attacking/i,'swords'],[/stat focus|check in the fight|where the kit|strengths/i,'target'],[/signature|ranking up/i,'star'],[/abilit|stands out|kit is built/i,'bolt'],[/at a glance|overview/i,'eye'],[/complete kit|guide/i,'book']];
 function events(){
  const categories={alliance:'shield',battlegrounds:'swords',champions:'helmet',event:'calendar'};
  for(const card of document.querySelectorAll('.news-card,.live-card')){

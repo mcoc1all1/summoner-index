@@ -1,3 +1,4 @@
+import {profileLayout} from './profile-layout.mjs';
 import {gearCopy} from '../gear-copy.mjs';
 import {counterResults} from '../components.mjs';
 import {addPlans} from '../matchups.mjs';
@@ -24,7 +25,7 @@ export function readerEdit(root){
      return steps.join(' → ')===line&&steps.length===(list.match(/<li>/g)||[]).length?list:all;
     });
    if(!named.has(id))s=s.replace(new RegExp('<a href="/counters/'+id+'/?">Matchup notes →</a>','g'),'');
-   return gearCopy(s);
+   return profileLayout(gearCopy(s));
   }
   if(category!=='counters')return html;
   let s=html.replace(/<p class="muted counter-research-disclaimer">[^<]+<\/p>/g,'<p class="muted counter-research-disclaimer">These ability matches are outside the roster and mode filters.</p>')
