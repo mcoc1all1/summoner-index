@@ -159,6 +159,37 @@ function equipment(db){
   }
  });
 }
+function rotationCue(text,i,total){
+ const special=text.match(/\b(?:special(?: attack)?|sp)\s*([123])\b/i);
+ if(special)return ['SP'+special[1],'bolt'];
+ const terms=[
+  [/\bheav(?:y|ies)\b/i,'Heavy','swords'],
+  [/\b(?:parry|well-timed blocks?)\b/i,'Block timing','shield'],
+  [/\block on\b/i,'Lock On','target'],
+  [/\b(?:precision|precisions)\b/i,'Precision','target'],
+  [/\bvicious\b/i,'Vicious','swords'],
+  [/\b(?:fury|furies)\b/i,'Fury','swords'],
+  [/\b(?:virus|infection)\b/i,null,'alert'],
+  [/\b(?:armor|armour) break/i,'Armor Break','shield'],
+  [/\b(rupture|shock|bleed|poison|exhaustion|wither|incinerate|stun|flame|analysis|rage|aura|ferocity)\b/i,null,'bolt'],
+  [/\b(?:medium|mediums)\b/i,'Medium','swords'],
+  [/\blights?\b/i,'Light','swords'],
+  [/\bspecials?\b/i,'Specials','bolt'],
+  [/\bblock(?:ing|s)?\b/i,'Block','shield'],
+  [/\b(?:dodge|dodges|dexterity|evade|dash)\b/i,'Movement','swap'],
+  [/\bcombos?\b/i,'Combo','steps'],
+  [/\bcharges?\b/i,'Charges','star'],
+  [/\bpower\b/i,'Power','bolt'],
+  [/\bspells?\b/i,'Spells','star']
+ ];
+ let first=Infinity, cue;
+ for(const [pattern,name,icon] of terms){
+  const m=text.match(pattern);
+  if(m&&m.index<first){first=m.index;cue=[name??(m[0][0].toUpperCase()+m[0].slice(1).toLowerCase()),icon];}
+ }
+ return cue??[i===0?'Opening':i===total-1?'Follow-up':'Setup','steps'];
+}
+
 function guides(){
  const shortcuts=one('.profile-jump');
  if(shortcuts){
@@ -189,14 +220,14 @@ function guides(){
  const sequence=el('nav','field-bar move-path');
  sequence.setAttribute('aria-label','Fight sequence steps');
  for(const [i,step] of steps.entries()){
-  const [label,key]=/\b(sp[123]|special)\b/i.test(step.textContent)?['Special','bolt']:/\bheav(y|ies)\b/i.test(step.textContent)?['Heavy','swords']:/\b(parry|block)\b/i.test(step.textContent)?['Guard','shield']:/\b(dodge|dexterity|evade)\b/i.test(step.textContent)?['Movement','swap']:['Step','steps'];
+  const [label,key]=rotationCue(step.textContent,i,steps.length);
   const tag=el('span','move-symbol',label);tag.prepend(art(key));step.id||='move-'+i;
   if(steps.length>1){
    const jump=btn((i+1)+' · '+label,()=>{
     const panel=step.closest('details');if(panel)panel.open=true;
     step.tabIndex=-1;step.focus({preventScroll:true});step.scrollIntoView({block:'center'});
    });
-   jump.prepend(art(key));if(i)sequence.append(' → ');sequence.append(jump);
+   jump.title=step.textContent.trim();jump.prepend(art(key));if(i)sequence.append(' → ');sequence.append(jump);
   }else step.prepend(tag);
  }
  if(sequence.children.length)one('.play-plan h2')?.after(sequence);
