@@ -1,3 +1,4 @@
+import {publishLibrary} from './guide-library.mjs';
 import {readerEdit} from './reader-edit.mjs';
 import {guides} from './strategy.mjs';
 import {decisions} from './decisions.mjs';
@@ -180,4 +181,5 @@ export function editSite(root){
   if(!sitemap.includes(loc))sitemap=sitemap.replace('</urlset>','  <url>'+loc+'</url>\n</urlset>');
  }
  fs.writeFileSync(file,sitemap);
+ publishLibrary(root);
 }
