@@ -24,7 +24,7 @@ export function finderUI(choices,sync){
  const norm=s=>s.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'');
  let index=-1,pool=[];
  const close=()=>{index=-1;list.hidden=true;field.setAttribute('aria-expanded','false');field.removeAttribute('aria-activedescendant')};
- const choose=o=>{field.value=o.label;select.value=o.id;sync();close();field.focus();close()};
+ const choose=o=>{field.value=o.label;select.value=o.id;sync();status.textContent=o.research?'Champion or boss guide':'Counter picks available';close();field.focus();close()};
  function suggest(){
   close();
   const q=norm(field.value);
@@ -80,12 +80,18 @@ function directory(){
  const advanced=['immunity-form','immunity-activation','coverage-filter','rarity-filter'].map(id=>document.getElementById(id));
  const slots=advanced.map(s=>{const c=document.createComment('advanced');s.closest('.field').before(c);return c});
  toolbar.after(bar,extra);
+ const info=one('main details.compact-disclosure'),anchor=document.createComment('immunity help');
+ info?.before(anchor);
+ 
  const sync=()=>{
   icons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===classes.selectedIndex)));
   const n=advanced.filter(s=>s.selectedIndex>0).length;
   head.textContent='More filters'+(n?' · '+n+' active':'');
  };
  const layout=()=>{
+  if(info){
+   if(wide.matches)extra.append(info);else anchor.after(info);
+  }
   advanced.forEach((s,i)=>{const n=s.closest('.field');if(wide.matches)grid.append(n);else slots[i].after(n)});
   toolbar.classList.toggle('field-directory',wide.matches);bar.hidden=extra.hidden=!wide.matches;sync();
  };
@@ -124,7 +130,7 @@ function equipment(db){
  if(intro){
   intro.open=false;
   one('summary',intro).textContent='Eligibility and research notes';
-  one('#loadout-results').before(intro);
+  section.append(intro);
  }
  const nav=one('main>.quick-row');if(nav)section.after(nav);
  if(header)header.hidden=true;
@@ -162,6 +168,15 @@ function guides(){
   more.onchange=()=>{if(more.value)location.hash=more.value;more.selectedIndex=0};
   shortcuts.before(more);
  }
+ const war=one('.di-war-overview');
+ if(war){
+  const shown=war.children[1]?.querySelector('strong');
+  const match=shown?.textContent.match(/(\d+) of (\d+)/);
+  if(match){
+   const scale=el('progress','war-scale');scale.setAttribute('aria-label','Listed stages in this snapshot');
+   scale.max=Number(match[2]);scale.value=Number(match[1]);shown.after(scale);
+  }
+ }
  const profile=one('main .profile-head');
  if(profile&&!shortcuts){
   const nav=el('nav','field-bar simple-profile');nav.setAttribute('aria-label','Champion sections');
@@ -170,16 +185,28 @@ function guides(){
   });
   if(nav.children.length>1)(one('.si-actions')||profile).after(nav);
  }
- for(const step of all('.play-plan .steps>li')){
-  const [label,key]=/\b(sp[123]|special)\b/i.test(step.textContent)?['Special','bolt']:/\bheav(y|ies)\b/i.test(step.textContent)?['Heavy','swords']:/\b(parry|block)\b/i.test(step.textContent)?['Guard','shield']:/\b(dodge|dexterity|evade)\b/i.test(step.textContent)?['Movement','swap']:['Combo','steps'];
-  const tag=el('span','move-symbol',label);tag.prepend(art(key));step.prepend(tag);
+ const steps=all('.play-plan .steps>li');
+ const sequence=el('nav','field-bar move-path');
+ sequence.setAttribute('aria-label','Fight sequence steps');
+ for(const [i,step] of steps.entries()){
+  const [label,key]=/\b(sp[123]|special)\b/i.test(step.textContent)?['Special','bolt']:/\bheav(y|ies)\b/i.test(step.textContent)?['Heavy','swords']:/\b(parry|block)\b/i.test(step.textContent)?['Guard','shield']:/\b(dodge|dexterity|evade)\b/i.test(step.textContent)?['Movement','swap']:['Step','steps'];
+  const tag=el('span','move-symbol',label);tag.prepend(art(key));step.id||='move-'+i;
+  if(steps.length>1){
+   const jump=btn((i+1)+' · '+label,()=>{
+    const panel=step.closest('details');if(panel)panel.open=true;
+    step.tabIndex=-1;step.focus({preventScroll:true});step.scrollIntoView({block:'center'});
+   });
+   jump.prepend(art(key));if(i)sequence.append(' → ');sequence.append(jump);
+  }else step.prepend(tag);
  }
+ if(sequence.children.length)one('.play-plan h2')?.after(sequence);
  for(const region of all('.gb-scroll')){
   const heads=all('thead th',region);
   for(const cell of all('tbody td',region))if(/^[0-9,×.]+$/.test(cell.textContent.trim()))cell.classList.add('quantity');
   if(heads.length<4)continue;
   for(const row of all('tbody tr',region))all('td',row).forEach((td,i)=>{td.dataset.column=heads[i+1]?.textContent||''});
   region.classList.add('field-stack');
+  for(const cell of all('tbody th',region))cell.dataset.column=heads[0].textContent;
  }
  for(const dl of all('.gb-branches dl')){
   for(const cell of all('dd',dl)){

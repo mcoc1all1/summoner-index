@@ -55,8 +55,8 @@
 #main .loadout-card h2{margin:0;font-size:21px}
 #main .loadout-mobile-details{border-top:1px solid var(--line)}
 @media(min-width:801px){
- #main .toolbar.field-directory{display:grid!important;grid-template-columns:2fr 1fr 1fr auto;align-items:end;gap:10px}
- #main .field-directory>.field{min-width:0;grid-column:auto}
+ #main .toolbar.field-directory{display:grid!important;grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) auto!important;align-items:end;gap:10px}
+ #main .field-directory>.field{min-width:0;grid-column:auto!important}
  #main .field-directory .champ-mobile-controls,#main .field-directory #champ-view-switch{display:flex!important;gap:4px}
  #main .field-directory #champ-mobile-filters{display:none!important}
  #main .field-directory .champ-view-option{display:block;min-height:46px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:8px;padding:8px 10px;font-weight:600;cursor:pointer}
@@ -72,7 +72,7 @@
  #main #compare-table thead th{position:sticky;top:0;background:var(--ui-elevated);z-index:2}
 }
 @media(min-width:801px) and (max-width:1130px){
- #main .toolbar.field-directory{grid-template-columns:1fr 1fr}
+ #main .toolbar.field-directory{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto!important}
  #main .field-grid{grid-template-columns:1fr 1fr}
 }
 @media(max-width:800px){
@@ -156,12 +156,13 @@ html body main#main.digest .news-grid .digest-row .live-card-top .digest-time{di
  #main .twitch-jump{flex-wrap:wrap}
  #main .gb-lineup>div>*{flex:1 1 110px;padding:10px}
 }
-@media(max-width:630px){
+@media(max-width:700px),(min-width:761px) and (max-width:1100px){
  #main .gb-scroll.field-stack{overflow:visible;border:0}
  #main .gb-scroll.field-stack :is(table,tbody,tr,th){display:block;width:100%;min-width:0}
  #main .gb-scroll.field-stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  #main .gb-scroll.field-stack tbody tr{background:var(--panel);border:1px solid var(--line);border-radius:9px;overflow:hidden;margin:10px 0}
  #main .gb-scroll.field-stack tbody th{position:static;background:var(--ui-elevated);color:var(--accent);font-weight:700;padding:10px 13px}
+ #main .gb-scroll.field-stack tbody th:before{content:attr(data-column) " · ";color:var(--muted);font-size:13px;font-weight:500}
  #main .gb-scroll.field-stack tbody td{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start;width:100%;text-align:right;padding:9px 13px;overflow-wrap:anywhere}
  #main .gb-scroll.field-stack tbody td:before{content:attr(data-column);text-align:left;color:var(--muted);font-size:13px}
 }
@@ -204,3 +205,45 @@ html body main#main.digest .news-grid .digest-row .live-card-top .digest-time{di
  #main.launchpad .finder-lead:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 80% 45%,#ac7aff18,transparent 54%);animation:field-aura 7s ease-in-out infinite alternate}
  @keyframes field-aura{from{opacity:.25}to{opacity:1}}
 }
+@media(min-width:801px){
+ html body[data-page="/champions"] main#main .toolbar.field-directory>.field:has(#class-filter){display:none!important}
+ html body[data-page="/champions"] main#main .toolbar.field-directory>.field:first-child{grid-column:1!important}
+ html body[data-page="/champions"] main#main .toolbar.field-directory{margin:12px 0!important;padding:0!important}
+ html body[data-page="/champions"] main#main .field-extra{margin:6px 0}
+ html body[data-page="/champions"] main#main .field-extra>summary{padding:12px}
+ #main .field-extra>.compact-disclosure{margin:0 14px 12px}
+ #main .field-directory .field>select{min-width:0;width:100%}
+ #main .field-directory #champ-view-switch{align-self:end}
+ #main .loadout-card>.section-head{margin-top:0;padding-top:0}
+ #main #loadout-results .loadout-card{padding:18px}
+ #main #loadout-results .loadout-card .section-head h2{margin-block:0}
+}
+@media(max-width:800px){
+ html body main#main #loadout-results .kit-grid{display:flex!important;flex-direction:column;gap:0;background:var(--ui-input);border-radius:9px}
+ html body main#main #loadout-results .kit-grid>div{display:grid;grid-template-columns:minmax(90px,38%) 1fr;align-items:center;gap:6px;padding:8px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}
+ html body main#main #loadout-results .kit-grid strong{font-size:12px;margin:0;gap:4px}
+ html body main#main #loadout-results .kit-grid svg{height:15px;width:15px}
+ #main .gb-group .gb-card:has(>.gb-route) .gb-route{grid-column:1/-1}
+}
+@media(min-width:701px) and (max-width:760px){
+ #main .gb-scroll.field-stack table :is(td,th){min-width:0}
+}
+#main .field-finder button.primary:disabled{opacity:.65;cursor:default}
+#main .field-finder .field:has(.op-options:not([hidden])){z-index:12}
+#main .field-answer svg{margin-top:3px}
+#main .gb-fight:has(input:checked){background:color-mix(in srgb,var(--green) 6%,var(--panel))}
+#main .gb-fight:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#main .gb-grid .gb-card strong{overflow-wrap:anywhere}
+#main .gb-step[open] summary b{background:var(--accent);color:var(--bg)}
+#main .pick-extra summary strong:after{content:" · ";color:var(--muted)}
+#main .pick-extra summary span{margin-left:3px}
+#main .gb-feature [data-symbol] svg{flex-shrink:0}
+#main .twitch-hero+.gb-drops{margin-block:18px}
+#main .profile-head ~ .si-actions a{min-height:44px}
+#main .field-bar .field-btn[aria-pressed=true] svg{color:inherit}
+#main .move-path{margin:12px 0 20px;color:var(--accent)}
+#main .move-path button{font-size:13px}
+#main .move-path svg{color:var(--accent)}
+#main .play-plan li:focus{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+#main .war-scale{width:100%;height:10px;accent-color:var(--green);margin:8px 0}
+@media(max-width:600px){#main .move-path{gap:5px;font-size:0}#main .move-path button{flex:1 1 auto;padding:8px}}
