@@ -60,7 +60,8 @@ const visit=dir=>{
   if(!entry.isFile()||!entry.name.endsWith('.html'))continue;
   visited++;
   const old=fs.readFileSync(file,'utf8');
-  const updated=old.replace(/\b(src|href)="([^"]+)"/g,(whole,attribute,url)=>{
+  const styled=old.includes('data-field-style')||!old.includes('/app.')?old:old.replace('</head>','<link rel="stylesheet" data-field-style href="/field-ui.css"></head>');
+  const updated=styled.replace(/\b(src|href)="([^"]+)"/g,(whole,attribute,url)=>{
    if(!url.startsWith('/')||url.startsWith('//'))return whole;
    const pathname=url.split(/[?#]/,1)[0];
    const name=pathname.slice(1);

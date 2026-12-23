@@ -54,6 +54,11 @@ function digestCard(card){
  }
  card.classList.add('digest-row');
  updateStamp(card);
+ if(news){
+  const icon=/gift|sale|banquet|crystal/i.test(name.textContent)?'chest':/faction|dojo|battle/i.test(name.textContent)?'swords':card.dataset.category==='champions'?'helmet':'news';
+  stamp.replaceChildren(art(icon));stamp.removeAttribute('aria-label');stamp.removeAttribute('title');
+  const time=find(details,'time');if(time)meta.append(time);
+ }
  const status=find(card,'[data-live-status]');
  if(status)new MutationObserver(()=>updateStamp(card)).observe(status,{attributes:true,attributeFilter:['data-state']});
 }
@@ -102,7 +107,15 @@ export function digest(){
    const matching=all.filter(c=>selected==='all'||c.dataset.category===selected);
    tabCounts[i].textContent=String(matching.length);
    buttons[i].setAttribute('aria-label',labels[i]+' · '+matching.length);
-   const lead=matching.find(c=>c.dataset.opens)||matching[0];
+   const lead=matching[0];
+   const day=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Los_Angeles'});
+   let last='';
+   if(i===0)for(const card of matching){
+    const days=(Date.parse(card.dataset.end)-Date.parse(day))/86400000;
+    const group=days<=0?'Ending today':days<=3?'Next 3 days':days<=7?'Within a week':days<=30?'Later':'Long-term';
+    card.dataset.urgency=days<=0?'today':days<=3?'soon':'ongoing';
+    card.dataset.band=group===last?'':group;last=group;
+   }
    for(const card of all)card.classList.toggle('digest-lead',card===lead&&i!==3);
   });
  }

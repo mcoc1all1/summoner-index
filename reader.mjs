@@ -46,8 +46,8 @@ function roster(){
  const list=one('#roster-list');if(!list)return;
  const update=()=>{
   const rows=all('form.roster-row',list);
-  if(phone.matches&&!one('.si-group',list))groupRows(list,rows,row=>one('strong',row).textContent,'si-roster');
-  if(!phone.matches&&one('.si-group',list))list.replaceChildren(...rows);
+  if(!one('.si-group',list))groupRows(list,rows,row=>one('strong',row).textContent,'si-roster');
+  if(!phone.matches&&one('.si-group',list)&&!one('.si-group[open]',list))one('.si-group',list).open=true;
  };
  new MutationObserver(update).observe(list,{childList:true});
  phone.addEventListener('change',update);update();

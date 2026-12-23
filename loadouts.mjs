@@ -159,8 +159,8 @@ export function mountLoadouts(db){
   const onPhone=mobile.matches;
   document.body.classList.toggle('loadouts-mobile-ready',onPhone);
   const intro=document.querySelector('#loadout-intro-details');
-  if(intro)intro.open=!onPhone;
-  for(const item of document.querySelectorAll('#loadout-results .loadout-mobile-details'))item.open=!onPhone;
+  if(intro)intro.open=false;
+  for(const item of document.querySelectorAll('#loadout-results .loadout-mobile-details'))item.open=item.closest("article")?.id===location.hash.slice(1);
   syncFilters();
  };
  mobile.addEventListener('change',syncCards);
