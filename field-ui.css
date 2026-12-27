@@ -247,3 +247,113 @@ html body main#main.digest .news-grid .digest-row .live-card-top .digest-time{di
 #main .play-plan li:focus{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
 #main .war-scale{width:100%;height:10px;accent-color:var(--green);margin:8px 0}
 @media(max-width:600px){#main .move-path{gap:5px;font-size:0}#main .move-path button{flex:1 1 auto;padding:8px}}
+
+/* Interaction layer */
+#main .si-ready{position:relative;transition:transform .19s ease,border-color .18s ease}
+#main .si-ready .champion-card-identity{position:relative}
+body main#main .si-ready .champion-card-title{padding-right:36px!important;min-width:0;overflow-wrap:anywhere}
+body main#main .si-ready .si-eye{
+ display:grid;place-items:center;position:absolute;right:5px;top:50%;transform:translateY(-50%);
+ width:36px;height:40px;min-height:0;z-index:4;padding:0;border-radius:11px;cursor:pointer;
+ color:var(--class-accent,var(--accent));border:1px solid color-mix(in srgb,currentColor 26%,transparent);background:var(--panel)
+}
+@media(max-width:800px){
+ body main#main .si-ready .si-eye{right:53px;width:40px;height:42px}
+ body main#main .si-ready .champion-card-title{padding-right:89px!important}
+}
+#main .si-ready .si-eye:is(:hover,:focus-visible){background:var(--surface-raised);border-color:currentColor}
+body:has(.si-peek[open]){overflow:hidden}
+dialog.si-peek{width:min(440px,94vw);max-width:none;max-height:85dvh;padding:0;border:1px solid var(--line);border-radius:22px;color:var(--text);background:var(--panel);box-shadow:0 20px 80px #08041988;overscroll-behavior:contain}
+.si-peek::backdrop{background:#090419ac;backdrop-filter:blur(4px)}
+.si-sheet{padding:20px 24px 26px;border-top:4px solid var(--tone);background:radial-gradient(ellipse at 0 0,color-mix(in srgb,var(--tone) 15%,transparent),transparent 60%)}
+.si-line,.si-actions-row,.si-tags,.si-clock{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.si-line{justify-content:space-between}
+.si-peek .field-btn{display:inline-flex;align-items:center;justify-content:center;color:var(--text);background:var(--surface-raised);border:1px solid var(--line);padding:10px;border-radius:12px;min-height:44px;font:600 14px var(--reading);text-decoration:none;cursor:pointer}
+.si-line .si-label{color:var(--text);font:700 12px var(--display);text-transform:uppercase;letter-spacing:.12em}
+.si-sheet .si-line button{font-size:23px;width:44px;padding:0}
+.si-sheet h2{font:750 29px/1.1 var(--display);margin:14px 0 8px}
+.si-sheet p{font-size:15px;line-height:1.55;color:var(--muted);margin:10px 0}
+.si-sheet h3{font:650 15px var(--display);margin:18px 0 9px}
+.si-tags span{font-size:13px;padding:5px 10px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}
+.si-actions-row{margin-top:20px}
+.si-sheet .si-actions-row{display:grid;grid-template-columns:1fr 1fr}
+.si-sheet a:first-child,#main .si-play button:first-child{background:var(--accent);color:var(--bg);border-color:transparent}
+.si-sheet .field-btn:hover{border-color:var(--accent)}
+@media(max-width:600px){
+ dialog.si-peek{margin:auto 0 0;width:100%;border-radius:23px 23px 0 0}
+ .si-sheet{padding:14px 18px calc(22px + env(safe-area-inset-bottom))}
+}
+#main .move-path{margin-bottom:8px}
+#main .move-path .si-past,#main .si-done .phase-index{color:var(--green)}
+#main .si-play{justify-content:flex-start;margin-bottom:16px}
+#main .si-play small{margin-left:auto;color:var(--muted)}
+#main .play-plan .steps li.si-active{background:color-mix(in srgb,var(--accent) 11%,var(--panel));outline:2px solid var(--accent);outline-offset:2px;border-radius:10px}
+#main .gb-step{scroll-margin-top:100px}
+#main .gb-step .si-actions-row{display:flex;padding:0 14px 16px;margin:8px 0 0}
+#main .si-rail ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(178px,100%),1fr));gap:8px}
+#main .si-rail ol li{padding:0;background:transparent;border:0;min-width:0}
+#main .si-rail ol li:after{display:none}
+#main .si-rail ol li a{width:100%;height:100%;display:flex;align-items:center;gap:10px;padding:12px;color:var(--text);border:1px solid var(--line);border-radius:12px;background:var(--panel);text-decoration:none}
+#main .si-rail ol li a[aria-current=step],#main .si-days button[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,var(--panel))}
+#main .si-rail .phase-index{display:grid;place-items:center;flex:none;width:30px;height:30px;background:var(--surface-raised);border-radius:50%;color:var(--accent)}
+#main .si-rail .si-done .phase-index,#main .gb-step button[aria-pressed=true]{color:var(--green);border-color:var(--green)}
+#main .si-meter,#main .si-clock progress{min-width:40px;flex:1;width:50px;accent-color:var(--accent);height:7px}
+#main .si-count{font-size:13px;color:var(--text)}
+#main .si-week{padding:14px;border-bottom:1px solid var(--line)}
+#main .si-week .si-line strong{margin-right:auto;font-size:14px}
+#main .si-week .field-btn{min-width:0;padding:6px 10px}
+#main .si-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0}
+#main .si-days button{flex-direction:column;gap:3px;padding:7px 0;font-variant-numeric:tabular-nums}
+#main .si-days button[aria-current=date] strong{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+#main .si-days i{width:5px;height:5px;border-radius:50%;margin-top:3px}
+#main .si-dot{background:var(--green)}
+#main .si-matches a{display:flex;align-items:baseline;gap:10px;padding:6px 0;color:var(--text);font-size:14px}
+#main .si-matches a small{color:var(--accent);min-width:40px}
+#main .si-clock{margin:10px 0 14px;font-size:13px;color:var(--accent);justify-content:space-between}
+#main .si-clock small{font-size:12px;color:var(--muted)}
+#main .si-clock progress{flex-basis:100%;width:100%}
+#main .si-clock.si-urgent{color:var(--honey,var(--text))}
+#main .si-clock.si-urgent progress{accent-color:var(--honey,var(--accent))}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes si-in{from{opacity:.25;transform:translateY(8px)}}
+ @keyframes si-star{50%{transform:scale(1.16)}}
+ .si-peek[open],#main details[open]>.si-week,#main .gb-step[open]>div,#main .si-matches a{animation:si-in .19s ease-out}
+ #main :is(.field-btn,.si-eye,.save,.primary,[data-live-filter]),.si-sheet .field-btn{transition:background-color .16s,border-color .16s,scale .16s}
+ #main :is(.field-btn,.si-eye,.save,.primary,[data-live-filter]):active,.si-sheet .field-btn:active{scale:.96}
+ #main .save[aria-pressed=true]:focus{animation:si-star .25s ease}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ body main#main .si-ready:hover{transform:var(--tilt,translateY(-2px));border-color:var(--class-accent,var(--accent))}
+ #main .si-ready:hover .champion-card-identity:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at var(--shine,50%) 0%,color-mix(in srgb,var(--class-accent,var(--accent)) 16%,transparent),transparent 72%)}
+}
+@media(prefers-reduced-motion:reduce){#main .si-ready{transition:none}}
+
+#main .si-days .field-btn[aria-pressed=true]{color:var(--text);background:color-mix(in srgb,var(--accent) 20%,var(--panel));border-color:var(--accent)}
+#main .gb-step .si-actions-row button[aria-pressed=true]{color:var(--green);background:var(--panel);border-color:var(--green)}
+#main .play-plan .steps li.si-active{outline:none;box-shadow:inset 3px 0 var(--accent);border-radius:5px}
+#main .play-plan .steps li.si-active p{color:var(--text)}
+@media(min-width:801px){
+ body main#main #champ-results.champion-grid:has(>.si-ready),body main#main #champ-results .champ-letter-grid:has(>.si-ready),body main#main #saved-results:has(>.si-ready){grid-template-columns:repeat(auto-fill,minmax(min(269px,100%),1fr))!important}
+ body main#main .si-ready .champion-card-title{padding-right:40px!important}
+ #main .play-plan .steps li.si-active{box-shadow:none;background:transparent}
+ #main .play-plan .steps li.si-active p{box-shadow:inset 0 -2px var(--accent);padding-bottom:6px}
+}
+@media(max-width:600px){
+ #main .move-path{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
+ #main .move-path button{display:flex;min-width:0;font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+ #main .move-path svg{display:none}
+ #main .si-week{padding:10px}
+}
+
+@media(prefers-reduced-motion:no-preference){
+ #main :is(.gb-fold,.companion-detail,.loadout-evidence,.live-card-details,.field-extra)[open] > :not(summary){animation:si-in .18s ease-out}
+ #main .si-clock progress{transition:accent-color .2s}
+ #main .si-rail a{transition:background-color .18s,border-color .18s}
+}
+#main .si-play .field-btn:first-child{font-variant-emoji:text}
+@media(max-width:365px){
+ #main .si-week .si-line strong{width:100%}
+ #main .si-week .si-line{justify-content:center;text-align:center}
+ #main .si-play{gap:6px}
+ #main .si-play .field-btn{padding-inline:8px}
+}

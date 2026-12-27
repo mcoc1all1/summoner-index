@@ -230,7 +230,7 @@ function guides(){
    jump.title=step.textContent.trim();jump.prepend(art(key));if(i)sequence.append(' → ');sequence.append(jump);
   }else step.prepend(tag);
  }
- if(sequence.children.length)one('.play-plan h2')?.after(sequence);
+ if(sequence.children.length){one('.play-plan h2')?.after(sequence);rotation(steps,sequence)}
  for(const region of all('.gb-scroll')){
   const heads=all('thead th',region);
   for(const cell of all('tbody td',region))if(/^[0-9,×.]+$/.test(cell.textContent.trim()))cell.classList.add('quantity');
@@ -328,4 +328,196 @@ export function fieldUI(db){
  }
  
  for(const run of [directory,recommendations,()=>equipment(db),guides])run();
+ previews(db);phaseGuide();
+ if(one('.live-filter-bar')){
+  if(one('#live-event-source'))window.addEventListener('DOMContentLoaded',eventWeek,{once:true});else eventWeek();
+ }
+}
+
+// Directory cards keep their direct profile links. Previews use the directory data only.
+function previews(db){
+ if(!db?.champions||!window.HTMLDialogElement)return;
+ const models=new Map(db.champions.map(c=>[c.id,c]));
+ const dialog=el('dialog','si-peek');
+ dialog.setAttribute('aria-labelledby','si-name');
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+ const base=document.body.dataset.base||'';
+ const link=(name,path)=>{const a=el('a','field-btn',name);a.href=base+path;return a};
+ function preview(c,card){
+  if(!dialog.isConnected)document.body.append(dialog);
+  dialog.style.setProperty('--tone',getComputedStyle(card).getPropertyValue('--class-accent')||'var(--accent)');
+  const inner=el('div','si-sheet'),head=el('div','si-line'),close=btn('×',()=>dialog.close());
+  close.setAttribute('aria-label','Close preview');
+  const meta=el('strong','si-label',c.class+'  /  Quick view');
+  head.append(meta,close);
+  const name=el('h2','',c.name);name.id='si-name';
+  inner.append(head,name);
+  if(c.summary)inner.append(el('p','',c.summary));
+  function group(title,items){
+   if(!items.length)return;
+   const list=el('div','si-tags');
+   for(const item of new Set(items))list.append(el('span','',item));
+   inner.append(el('h3','',title),list);
+  }
+  group('Abilities',(c.abilityIds||[]).map(id=>db.abilities.find(a=>a.id===id)?.name).filter(Boolean));
+  group('Always active',(c.protections||[]).filter(p=>p.availability==='always').map(p=>{
+   const n=db.immunities.find(i=>i.id===p.effectId)?.name;
+   return n&&n+(p.forms?.length?' · '+p.forms.join(' / '):'');
+  }).filter(Boolean));
+  if(c.protections?.some(p=>p.availability!=='always'))inner.append(el('p','muted','See the full guide for conditional protections.'));
+  const actions=el('div','si-actions-row'),star=one('[data-save]',card);
+  const save=btn('',()=>{star.click();sync()});
+  function sync(){const on=star.getAttribute('aria-pressed')==='true';save.textContent=on?'★ Saved':'☆ Save';save.setAttribute('aria-pressed',String(on))}
+  sync();
+  actions.append(link('Full guide →','/champions/'+c.id+'/'),link('Matchups','/counters/'+c.id+'/'),link('Compare','/compare/?ids='+encodeURIComponent(c.id)));
+  if(!one('#saved-results'))actions.append(save);
+  inner.append(actions);dialog.replaceChildren(inner);dialog.showModal();dialog.scrollTop=0;
+ }
+ for(const sel of ['#champ-results','#saved-results']){
+  const root=one(sel);if(!root)continue;
+  const fine=matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+  watch(sel,host=>{
+   for(const card of all('.champion-card:not(.si-ready)',host)){
+    const c=models.get(one('[data-save]',card)?.dataset.save),head=one('.champion-card-identity',card);
+    if(!c||!head)continue;
+    const open=btn('',()=>preview(c,card));
+    open.className='si-eye';open.title='Preview '+c.name;open.setAttribute('aria-label',open.title);open.setAttribute('aria-haspopup','dialog');
+    open.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+    head.append(open);card.classList.add('si-ready');
+    card.onpointermove=e=>{
+     if(!fine.matches||e.pointerType==='touch')return;
+     const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+     card.style.setProperty('--shine',Math.round(x*100)+'%');
+     card.style.setProperty('--tilt','perspective(720px) rotateY('+((x-.5)*5)+'deg) rotateX('+((.5-y)*4)+'deg)');
+    };
+    card.onpointerleave=()=>card.style.removeProperty('--tilt');
+   }
+  });
+ }
+}
+
+function rotation(steps,sequence){
+ const buttons=all('button',sequence),line=el('div','si-line si-play'),status=el('small','');
+ status.setAttribute('aria-live','polite');
+ let index=-1,timer;
+ const play=btn('▷ Play rotation',()=>timer?stop():show(index===steps.length-1?0:Math.max(0,index),true));
+ function stop(){clearTimeout(timer);timer=null;play.textContent=index===steps.length-1?'↻ Replay':index<0?'▷ Play rotation':'▷ Resume'}
+ function show(i,auto){
+  index=i;stop();
+  steps.forEach((step,j)=>{
+   step.classList.toggle('si-active',j===i);
+   buttons[j].setAttribute('aria-pressed',String(j===i));
+   buttons[j].classList.toggle('si-past',j<i);
+  });
+  status.textContent='Step '+(i+1)+' of '+steps.length;
+  if(auto&&i<steps.length-1){
+   play.textContent='Ⅱ Pause';
+   timer=setTimeout(()=>show(i+1,true),Math.max(4000,steps[i].textContent.trim().split(/\s+/).length*340));
+  }
+ }
+ for(const n of [...sequence.childNodes])if(n.nodeType===3)n.remove();
+ buttons.forEach((b,i)=>{b.onclick=()=>show(i,false);b.setAttribute('aria-controls',steps[i].id);b.setAttribute('aria-pressed','false')});
+ const reset=btn('Reset',()=>{index=-1;stop();steps.forEach(s=>s.classList.remove('si-active'));buttons.forEach(b=>{b.classList.remove('si-past');b.setAttribute('aria-pressed','false')});status.textContent=steps.length+' steps'});
+ status.textContent=steps.length+' steps';
+ line.append(play,reset,status);sequence.after(line);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+ const parent=sequence.closest('details');parent?.addEventListener('toggle',()=>{if(!parent.open)stop()});
+}
+
+function phaseGuide(){
+ const rail=one('.boss-phase-rail'),steps=all('details.gb-step');
+ if(!rail||steps.length<2)return;
+ const links=steps.map(step=>all('a',rail).find(a=>a.hash==='#'+step.id));
+ if(links.some(a=>!a))return;
+ const done=new Set(),meter=el('progress','si-meter'),info=el('span','si-count'),toggles=[];
+ meter.max=steps.length;meter.setAttribute('aria-label','Steps completed');info.setAttribute('aria-live','polite');
+ const reset=btn('Reset',()=>{done.clear();sync()});
+ const row=el('div','si-line');row.append(info,meter,reset);
+ one('p',rail)?.remove();rail.append(row);rail.classList.add('si-rail');
+ const help=all('main h2').find(h=>h.textContent.includes('When the fight goes wrong'));
+ let current=links.findIndex(a=>a.hash===location.hash);
+ if(current<0)current=0;
+ function sync(){
+  meter.value=done.size;info.textContent=done.size+' / '+steps.length+' complete';reset.disabled=!done.size;
+  links.forEach((a,i)=>{
+   a.setAttribute('aria-current',current===i?'step':'false');
+   const n=one('.phase-index',a);if(n)n.textContent=done.has(i)?'✓':String(i+1).padStart(2,'0');
+   a.classList.toggle('si-done',done.has(i));
+   toggles[i].setAttribute('aria-pressed',String(done.has(i)));
+   toggles[i].textContent=done.has(i)?'✓ Done':'Mark done';
+  });
+ }
+ function visit(i){current=i;sync();const step=steps[i];for(let n=step;n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;
+  one('summary',step).focus({preventScroll:true});step.scrollIntoView({block:'start'})}
+ steps.forEach((step,i)=>{
+  const actions=el('div','si-actions-row'),toggle=btn('Mark done',()=>{done.has(i)?done.delete(i):done.add(i);sync()});
+  toggles.push(toggle);actions.append(toggle);
+  if(i>0)actions.append(btn('← Back',()=>visit(i-1)));
+  if(i<steps.length-1)actions.append(btn('Next →',()=>visit(i+1)));
+  else actions.append(btn('Fight flow ↑',()=>{rail.scrollIntoView({block:'center'});links[0].focus({preventScroll:true})}));
+  if(help)actions.append(btn('Stuck?',()=>{for(let n=help;n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;help.tabIndex=-1;help.focus({preventScroll:true});help.scrollIntoView({block:'center'})}));
+  step.append(actions);
+  links[i].addEventListener('click',()=>{current=i;sync()});
+  one('summary',step).addEventListener('click',()=>{if(!step.open){current=i;sync()}});
+ });
+ sync();
+}
+
+function eventWeek(){
+ const agenda=one('.agenda');if(!agenda)return;
+ const week=el('section','si-week'),header=el('div','si-line'),days=el('div','si-days'),matches=el('div','si-matches');
+ const title=el('strong'),dayMs=86400000,format=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+ const pacific=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'America/Los_Angeles'});
+ const local=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+ let start=0,selected=0;
+ const change=n=>{start+=n;selected=start;draw()};
+ const prev=btn('‹',()=>change(-7)),next=btn('›',()=>change(7)),today=btn('Today',()=>{start=selected=0;draw()});
+ prev.setAttribute('aria-label','Previous week');next.setAttribute('aria-label','Next week');
+ header.append(title,prev,today,next);week.append(header,days,matches);
+ matches.setAttribute('aria-live','polite');one('summary',agenda).after(week);
+ const cards=all('[data-live-event]');
+ function draw(){
+  const now=Date.now(),pt=Date.parse(pacific.format(now)+'T00:00:00Z');
+  const visible=cards.filter(c=>c.isConnected&&!c.hidden);
+  days.replaceChildren();matches.replaceChildren();
+  title.textContent=format.format(pt+start*dayMs)+' – '+format.format(pt+(start+6)*dayMs)+' PT';
+  for(let i=start;i<start+7;i++){
+   const date=new Date(pt+i*dayMs),key=date.toISOString().slice(0,10);
+   const items=visible.filter(c=>[c.dataset.start,c.dataset.end].includes(key));
+   const b=btn('',()=>{selected=i;draw();days.children[i-start].focus({preventScroll:true})});
+   b.setAttribute('aria-pressed',String(i===selected));b.setAttribute('aria-label',format.format(date)+', '+items.length+' event dates');
+   if(!i)b.setAttribute('aria-current','date');
+   b.append(el('small','',date.toUTCString().slice(0,3)),el('strong','',String(date.getUTCDate())),el('i',items.length?'si-dot':''));
+   days.append(b);
+   if(selected!==i)continue;
+   if(!items.length)matches.append(el('small','','No listed starts or deadlines on this day.'));
+   for(const card of items){
+    const a=el('a','',one('h3,.digest-title',card).textContent);
+    a.prepend(el('small','',card.dataset.start===card.dataset.end?'Event':card.dataset.end===key?'Ends':'Starts'));
+    a.href='#'+card.id;
+    a.onclick=()=>{for(let n=card.parentElement;n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true};
+    matches.append(a);
+   }
+  }
+ }
+ function tick(){
+  for(const c of cards){
+   if(!c.isConnected)continue;
+   const begin=Date.parse(c.dataset.opens),end=Date.parse(c.dataset.closes),now=Date.now();
+   if(!Number.isFinite(begin)||!(end>begin))continue;
+   let box=one('.si-clock',c);
+   if(now>=end){box?.remove();continue}
+   if(!box){box=el('div','si-clock');box.append(el('strong'),el('small'),el('progress'));one('h3,.digest-title',c)?.after(box)}
+   const active=now>=begin,deadline=active?end:begin,m=Math.ceil((deadline-now)/60000);
+   one('strong',box).textContent=(active?'Ends in ':'Opens in ')+(m>=1440?Math.floor(m/1440)+'d ':'')+Math.floor(m%1440/60)+'h '+m%60+'m';
+   one('small',box).textContent=local.format(deadline);
+   const meter=one('progress',box);meter.hidden=!active;meter.value=Math.max(0,(now-begin)/(end-begin));meter.setAttribute('aria-label','Event time elapsed');
+   box.classList.toggle('si-urgent',active&&m<=2880);
+  }
+ }
+ const obs=new MutationObserver(draw);
+ for(const c of cards)obs.observe(c,{attributes:true,attributeFilter:['hidden']});
+ for(const section of all('[data-live-target]'))obs.observe(section,{childList:true});
+ draw();tick();let day=pacific.format(new Date());
+ setInterval(()=>{if(document.hidden)return;tick();const current=pacific.format(new Date());if(day!==current){day=current;draw()}},30000);
 }
