@@ -230,7 +230,7 @@ function guides(){
    jump.title=step.textContent.trim();jump.prepend(art(key));if(i)sequence.append(' → ');sequence.append(jump);
   }else step.prepend(tag);
  }
- if(sequence.children.length){one('.play-plan h2')?.after(sequence);rotation(steps,sequence)}
+ if(sequence.children.length){one('.play-plan h2')?.after(sequence);selectFightStep(steps,sequence)}
  for(const region of all('.gb-scroll')){
   const heads=all('thead th',region);
   for(const cell of all('tbody td',region))if(/^[0-9,×.]+$/.test(cell.textContent.trim()))cell.classList.add('quantity');
@@ -396,32 +396,18 @@ function previews(db){
  }
 }
 
-function rotation(steps,sequence){
- const buttons=all('button',sequence),line=el('div','si-line si-play'),status=el('small','');
- status.setAttribute('aria-live','polite');
- let index=-1,timer;
- const play=btn('▷ Play rotation',()=>timer?stop():show(index===steps.length-1?0:Math.max(0,index),true));
- function stop(){clearTimeout(timer);timer=null;play.textContent=index===steps.length-1?'↻ Replay':index<0?'▷ Play rotation':'▷ Resume'}
- function show(i,auto){
-  index=i;stop();
-  steps.forEach((step,j)=>{
+function selectFightStep(steps,sequence){
+ const buttons=all('button',sequence);
+ for(const n of [...sequence.childNodes])if(n.nodeType===3)n.remove();
+ buttons.forEach((b,i)=>{
+  b.setAttribute('aria-controls',steps[i].id);
+  b.setAttribute('aria-pressed','false');
+  b.onclick=()=>steps.forEach((step,j)=>{
    step.classList.toggle('si-active',j===i);
    buttons[j].setAttribute('aria-pressed',String(j===i));
    buttons[j].classList.toggle('si-past',j<i);
   });
-  status.textContent='Step '+(i+1)+' of '+steps.length;
-  if(auto&&i<steps.length-1){
-   play.textContent='Ⅱ Pause';
-   timer=setTimeout(()=>show(i+1,true),Math.max(4000,steps[i].textContent.trim().split(/\s+/).length*340));
-  }
- }
- for(const n of [...sequence.childNodes])if(n.nodeType===3)n.remove();
- buttons.forEach((b,i)=>{b.onclick=()=>show(i,false);b.setAttribute('aria-controls',steps[i].id);b.setAttribute('aria-pressed','false')});
- const reset=btn('Reset',()=>{index=-1;stop();steps.forEach(s=>s.classList.remove('si-active'));buttons.forEach(b=>{b.classList.remove('si-past');b.setAttribute('aria-pressed','false')});status.textContent=steps.length+' steps'});
- status.textContent=steps.length+' steps';
- line.append(play,reset,status);sequence.after(line);
- document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
- const parent=sequence.closest('details');parent?.addEventListener('toggle',()=>{if(!parent.open)stop()});
+ });
 }
 
 function phaseGuide(){
