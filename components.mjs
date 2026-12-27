@@ -31,7 +31,7 @@ export function championCard(db,c,filters={}){
 }
 
 function sourceList(db,ids){
- return `<ul>${ids.map(id=>{const s=db.sources.find(s=>s.id===id);return s?`<li><a href="${e(s.url)}" target="_blank" rel="noopener noreferrer">${e(s.title)} ↗</a><small>${e(s.kind)} · checked ${e(s.checkedAt||db.reviewedAt)}</small></li>`:'';}).join('')}</ul>`;
+ return `<ul>${ids.map(id=>{const s=db.sources.find(s=>s.id===id);return s?`<li><a href="${e(s.url)}" target="_blank" rel="noopener noreferrer">${e(s.title)} ↗</a><small>${e(s.kind)}${s.checkedAt?` · checked ${e(s.checkedAt)}`:""}</small></li>`:'';}).join('')}</ul>`;
 }
 
 export function sources(db,ids){
