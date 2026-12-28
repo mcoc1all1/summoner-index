@@ -15,7 +15,9 @@ function classify(card){
  }
  // A published start date without an exact start hour is not proof that
  // the event has opened. Keep it in the scheduled section on day one.
- if(today<=start)return 'upcoming';
+ const opening=Date.parse(card.dataset.scheduledOpen);
+ if(today<start || (today===start && !(Date.now()>=opening)))return 'upcoming';
+ if(today===end && Date.now()>=Date.parse(card.dataset.scheduledEnd))return 'ended';
  // Date-only announcements have no verified end date. Do not label them
  // active indefinitely after their scheduled start.
  if(!end)return 'archive';
