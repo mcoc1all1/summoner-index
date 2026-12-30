@@ -357,3 +357,8 @@ dialog.si-peek{width:min(440px,94vw);max-width:none;max-height:85dvh;padding:0;b
  #main .si-play{gap:6px}
  #main .si-play .field-btn{padding-inline:8px}
 }
+
+/* Center mastery points under their headings in table view only. */
+@media (min-width:1101px), (min-width:701px) and (max-width:760px){
+ #main .gb-scroll[aria-label="Build comparison"] tr > :is(th,td):not(:first-child){text-align:center}
+}
